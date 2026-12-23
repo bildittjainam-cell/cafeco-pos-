@@ -1,0 +1,40 @@
+# CafeCo — Food Truck POS, KDS & QR Ordering SaaS
+
+Production-ready, offline-resilient, multi-tenant Point of Sale (POS), Kitchen Display System (KDS), Floor Plan, Delivery Aggregator Queue, Inventory, Expenses, and QR Self-Ordering PWA engineered for food trucks and mobile cafes.
+
+## Tech Stack
+- **Frontend:** React 19 (Vite + TypeScript), Tailwind CSS, Lucide React, Zustand, TanStack Query, `vite-plugin-pwa`, `qrcode.react`
+- **Backend:** Supabase (PostgreSQL + RLS, Auth, Realtime, Edge Functions) managed via Supabase CLI
+
+## Quick Start (Frontend Demo Mode)
+Works immediately out-of-the-box with realistic food truck demo data and IndexedDB offline queueing:
+
+```bash
+npm install
+npm run dev
+```
+
+Open `http://localhost:5173`:
+- **Demo Staff PINs:** Owner `1111` • Cashier `2222` • Kitchen `3333`
+- **Public QR Menu:** `/menu/cafeco-truck-01`
+- **Public Live Token TV Board:** `/board/cafeco-truck-01`
+
+## Supabase CLI Local Setup
+```bash
+supabase start
+supabase db reset
+supabase functions serve create-order --no-verify-jwt
+supabase gen types typescript --local > src/types/supabase.ts
+```
+
+Copy your local or cloud Supabase credentials into `.env`:
+```env
+VITE_SUPABASE_URL=http://127.0.0.1:54321
+VITE_SUPABASE_ANON_KEY=your-anon-key
+```
+
+## Scripts
+- `npm run dev` — Start Vite dev server
+- `npm test` — Run Vitest unit tests
+- `npm run typecheck` — Run `tsc --noEmit`
+- `npm run build` — Typecheck + production PWA build (`dist/`)

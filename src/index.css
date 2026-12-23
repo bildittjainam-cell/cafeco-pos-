@@ -1,0 +1,125 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg-canvas: 220 20% 6%;
+  --bg-surface: 220 18% 10%;
+  --bg-elevated: 220 16% 14%;
+  --text-primary: 210 40% 98%;
+  --text-muted: 215 16% 62%;
+  --border-subtle: 220 15% 20%;
+  --accent-primary: 21 82% 54%;
+  --accent-hover: 21 82% 48%;
+  --accent-foreground: 0 0% 100%;
+  --status-danger: 0 78% 58%;
+  --radius-figma: 0.875rem;
+}
+
+@layer base {
+
+  html,
+  body {
+    @apply bg-canvas text-ink antialiased selection:bg-accent/30 selection:text-ink;
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+@layer utilities {
+  .glass-panel {
+    @apply bg-surface/85 backdrop-blur-xl border border-white/10 shadow-2xl;
+  }
+
+  .touch-target {
+    @apply min-h-[48px] min-w-[48px];
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+}
+
+/* 80mm / 58mm Thermal Receipt Print Styles */
+@media print {
+  @page {
+    size: 80mm auto;
+    margin: 2mm;
+  }
+
+  body * {
+    visibility: hidden !important;
+  }
+
+  #thermal-receipt-root,
+  #thermal-receipt-root * {
+    visibility: visible !important;
+    color: #000000 !important;
+    background: #ffffff !important;
+  }
+
+  #thermal-receipt-root {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 76mm;
+    padding: 4mm;
+    font-family: 'Courier New', monospace;
+    font-size: 11px;
+    line-height: 1.35;
+  }
+}
+
+
+@layer utilities {
+  .glass-panel {
+    @apply bg-surface/85 backdrop-blur-xl border border-white/10 shadow-2xl;
+  }
+
+  .touch-target {
+    @apply min-h-[48px] min-w-[48px];
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+}
+
+/* 80mm / 58mm Thermal Receipt Print Styles */
+@media print {
+  @page {
+    size: 80mm auto;
+    margin: 2mm;
+  }
+
+  body * {
+    visibility: hidden !important;
+  }
+
+  #thermal-receipt-root,
+  #thermal-receipt-root * {
+    visibility: visible !important;
+    color: #000000 !important;
+    background: #ffffff !important;
+  }
+
+  #thermal-receipt-root {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 76mm;
+    padding: 4mm;
+    font-family: 'Courier New', monospace;
+    font-size: 11px;
+    line-height: 1.35;
+  }
+}
