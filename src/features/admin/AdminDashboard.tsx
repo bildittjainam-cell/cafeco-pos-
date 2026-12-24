@@ -135,6 +135,11 @@ export function AdminDashboard() {
     logAction(activeStaff?.full_name ?? 'Owner', 'MENU_EDIT', `Updated ${updated.name}`);
   };
 
+  const escapeCsvCell = (val: string) => {
+    const safe = /^[=+\-@\t\r]/.test(val) ? `'${val}` : val;
+    return `"${safe.replace(/"/g, '""')}"`;
+  };
+
   const exportShiftCsv = () => {
     const rows = [
       ['Order Number', 'Token', 'Source', 'Status', 'Payment', 'Subtotal', 'GST', 'Total', 'Created At'],
@@ -150,12 +155,12 @@ export function AdminDashboard() {
         o.created_at,
       ]),
     ];
-    const csv = rows.map((r) => r.join(',')).join('\n');
+    const csv = rows.map((r) => r.map(escapeCsvCell).join(',')).join('\n');
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `cafeco-z-report-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.download = `cafyco-z-report-${new Date().toISOString().slice(0, 10)}.csv`;
     a.click();
     URL.revokeObjectURL(url);
   };
@@ -175,7 +180,7 @@ export function AdminDashboard() {
 
         <div className="flex flex-wrap items-center gap-2">
           {tab === 'overview' && (
-            <div className="flex items-center gap-1 rounded-xl bg-surface p-1 border border-white/10">
+            <div className="flex items-center gap-1 rounded-xl bg-surface p-1 border border-border">
               {(
                 [
                   { id: 'today', label: 'Today' },
@@ -197,7 +202,7 @@ export function AdminDashboard() {
             </div>
           )}
 
-          <div className="flex items-center gap-1.5 rounded-xl bg-surface p-1 border border-white/10">
+          <div className="flex items-center gap-1.5 rounded-xl bg-surface p-1 border border-border">
             {(
               [
                 { id: 'overview', label: 'Live KPIs' },
@@ -231,7 +236,7 @@ export function AdminDashboard() {
                 {tenant.currency_symbol}
                 {metrics.revenue.toFixed(0)}
               </div>
-              <div className="mt-1 text-[11px] font-semibold text-emerald-400">
+              <div className="mt-1 text-[11px] font-semibold text-success">
                 +14.2% vs last period
               </div>
             </div>
@@ -246,21 +251,21 @@ export function AdminDashboard() {
                 {tenant.currency_symbol}
                 {metrics.aov.toFixed(0)}
               </div>
-              <div className="mt-1 text-[11px] text-emerald-400">Under 7m kitchen prep</div>
+              <div className="mt-1 text-[11px] text-success">Under 7m kitchen prep</div>
             </div>
             <div className="glass-panel rounded-2xl p-4">
               <div className="text-xs text-ink-muted">Payment Split</div>
               <div className="mt-2 space-y-1 text-xs">
                 <div className="flex justify-between">
                   <span className="text-ink-muted">UPI</span>
-                  <span className="font-bold text-emerald-400">
+                  <span className="font-bold text-success">
                     {tenant.currency_symbol}
                     {metrics.byMethod.upi.toFixed(0)}
                   </span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-ink-muted">Cash</span>
-                  <span className="font-bold text-amber-400">
+                  <span className="font-bold text-accent">
                     {tenant.currency_symbol}
                     {metrics.byMethod.cash.toFixed(0)}
                   </span>
@@ -316,7 +321,7 @@ export function AdminDashboard() {
                 <button
                   type="button"
                   onClick={exportShiftCsv}
-                  className="flex items-center gap-1 rounded-lg border border-white/10 bg-elevated px-2.5 py-1 text-[11px] font-semibold text-ink hover:border-accent"
+                  className="flex items-center gap-1 rounded-lg border border-border bg-elevated px-2.5 py-1 text-[11px] font-semibold text-ink hover:border-accent"
                 >
                   <Download className="h-3 w-3" />
                   CSV
@@ -326,7 +331,7 @@ export function AdminDashboard() {
                 {metrics.topItems.map((item) => (
                   <div
                     key={item.name}
-                    className="flex items-center justify-between rounded-xl border border-white/10 bg-elevated/60 p-3"
+                    className="flex items-center justify-between rounded-xl border border-border bg-elevated/60 p-3"
                   >
                     <div className="flex items-center gap-3 min-w-0">
                       {item.image && (
@@ -417,8 +422,8 @@ export function AdminDashboard() {
                   key={item.id}
                   className={`flex items-center justify-between rounded-xl border p-3.5 transition ${
                     item.is_available
-                      ? 'border-white/10 bg-elevated/50'
-                      : 'border-rose-500/40 bg-rose-500/10'
+                      ? 'border-border bg-elevated/50'
+                      : 'border-danger/40 bg-danger/10'
                   }`}
                 >
                   <div className="flex items-center gap-3 min-w-0">
@@ -443,7 +448,7 @@ export function AdminDashboard() {
                       type="button"
                       onClick={() => setEditingItem(item)}
                       title="Edit item"
-                      className="touch-target flex items-center justify-center rounded-xl border border-white/10 bg-surface px-3 text-ink-muted hover:text-ink hover:border-accent"
+                      className="touch-target flex items-center justify-center rounded-xl border border-border bg-surface px-3 text-ink-muted hover:text-ink hover:border-accent"
                     >
                       <Edit3 className="h-4 w-4" />
                     </button>
@@ -452,7 +457,7 @@ export function AdminDashboard() {
                       onClick={() => void toggleItemAvailability(item.id, !item.is_available)}
                       className={`touch-target rounded-xl px-4 text-xs font-bold transition ${
                         item.is_available
-                          ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 hover:bg-rose-500/20 hover:text-rose-300'
+                          ? 'bg-success/10 text-success border border-success/30 hover:bg-rose-500/20 hover:text-rose-300'
                           : 'bg-rose-600 text-white'
                       }`}
                     >
@@ -476,7 +481,7 @@ export function AdminDashboard() {
               {sharedMods.map((mod) => (
                 <div
                   key={mod.id}
-                  className="flex items-center justify-between rounded-xl border border-white/10 bg-elevated/60 p-3"
+                  className="flex items-center justify-between rounded-xl border border-border bg-elevated/60 p-3"
                 >
                   <div>
                     <div className="text-xs font-bold text-ink">{mod.name}</div>
@@ -491,8 +496,8 @@ export function AdminDashboard() {
                     }
                     className={`rounded-lg px-3 py-1.5 text-[11px] font-bold ${
                       mod.inStock
-                        ? 'bg-emerald-500/15 text-emerald-400'
-                        : 'bg-rose-500/20 text-rose-400'
+                        ? 'bg-success/10 text-success'
+                        : 'bg-rose-500/20 text-danger'
                     }`}
                   >
                     {mod.inStock ? 'In Stock' : "86'd"}
@@ -525,7 +530,7 @@ export function AdminDashboard() {
                 return (
                   <div
                     key={denom}
-                    className="flex items-center justify-between rounded-xl border border-white/10 bg-elevated/60 p-3.5"
+                    className="flex items-center justify-between rounded-xl border border-border bg-elevated/60 p-3.5"
                   >
                     <div>
                       <div className="text-sm font-bold text-ink">
@@ -570,7 +575,7 @@ export function AdminDashboard() {
                 <TrendingUp className="h-4 w-4 text-accent" />
                 Shift Settlement Summary
               </h3>
-              <div className="rounded-xl border border-white/10 bg-elevated/60 p-4 space-y-2 text-xs">
+              <div className="rounded-xl border border-border bg-elevated/60 p-4 space-y-2 text-xs">
                 <div className="flex justify-between text-ink-muted">
                   <span>Expected Cash (Float + Sales)</span>
                   <span className="font-bold text-ink">
@@ -585,15 +590,15 @@ export function AdminDashboard() {
                     {countedCash.toFixed(2)}
                   </span>
                 </div>
-                <div className="flex justify-between border-t border-white/10 pt-2 text-sm font-black">
+                <div className="flex justify-between border-t border-border pt-2 text-sm font-black">
                   <span>Cash Variance</span>
                   <span
                     className={
                       cashVariance === 0
-                        ? 'text-emerald-400'
+                        ? 'text-success'
                         : cashVariance > 0
-                        ? 'text-amber-400'
-                        : 'text-rose-400'
+                        ? 'text-accent'
+                        : 'text-danger'
                     }
                   >
                     {cashVariance >= 0 ? '+' : ''}
@@ -603,7 +608,7 @@ export function AdminDashboard() {
                 </div>
               </div>
 
-              <div className="rounded-xl border border-white/10 bg-elevated/60 p-4 space-y-1.5 text-xs">
+              <div className="rounded-xl border border-border bg-elevated/60 p-4 space-y-1.5 text-xs">
                 <div className="font-bold text-ink mb-1">
                   GST Filing Summary ({tenant.tax_rate_percent}%)
                 </div>
@@ -630,7 +635,7 @@ export function AdminDashboard() {
                   value={handoverNote}
                   onChange={(e) => setHandoverNote(e.target.value)}
                   placeholder="e.g., Restocked oat milk & cups for evening shift"
-                  className="w-full rounded-xl border border-white/10 bg-elevated p-3 text-xs text-ink placeholder:text-ink-muted focus:border-accent focus:outline-none"
+                  className="w-full rounded-xl border border-border bg-elevated p-3 text-xs text-ink placeholder:text-ink-muted focus:border-accent focus:outline-none"
                 />
               </div>
             </div>
@@ -639,7 +644,7 @@ export function AdminDashboard() {
               <button
                 type="button"
                 onClick={exportShiftCsv}
-                className="touch-target w-full rounded-xl border border-white/15 bg-elevated py-3 text-xs font-bold text-ink hover:border-accent flex items-center justify-center gap-2"
+                className="touch-target w-full rounded-xl border border-border bg-elevated py-3 text-xs font-bold text-ink hover:border-accent flex items-center justify-center gap-2"
               >
                 <Download className="h-4 w-4" />
                 Export Z-Report CSV

@@ -1,4 +1,4 @@
-name: CafeCo CI
+name: Cafyco CI
 
 on:
   push:

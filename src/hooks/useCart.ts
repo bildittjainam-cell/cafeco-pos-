@@ -192,7 +192,7 @@ export const useCart = create<CartState>()(
       },
     }),
     {
-      name: 'cafeco-cart-storage',
+      name: 'cafyco-cart-storage',
     }
   )
 );

@@ -4,6 +4,7 @@ import type { Session, User } from '@supabase/supabase-js';
 import type { StaffProfile, Tenant } from '@/types/pos';
 import { DEMO_STAFF, DEMO_TENANT } from '@/lib/demoData';
 import { hashPinSha256 } from '@/lib/crypto';
+import { isSupabaseConfigured, supabase } from '@/lib/supabase';
 
 interface AuthState {
   session: Session | null;
@@ -53,6 +54,19 @@ export const useAuthStore = create<AuthState>()(
       verifyAndSwitchStaff: async (staffId, pin) => {
         const staff = get().staffList.find((s) => s.id === staffId && s.is_active);
         if (!staff) return false;
+
+        if (!get().isDemoMode && isSupabaseConfigured && get().session) {
+          const { data, error } = await supabase.rpc('verify_staff_pin', {
+            p_staff_id: staffId,
+            p_pin: pin,
+          });
+          if (!error && data === true) {
+            set({ activeStaff: staff, isPinLocked: false });
+            return true;
+          }
+          return false;
+        }
+
         const hash = await hashPinSha256(pin);
         if (hash === staff.pin_code_hash) {
           set({ activeStaff: staff, isPinLocked: false });
@@ -73,10 +87,9 @@ export const useAuthStore = create<AuthState>()(
         }),
     }),
     {
-      name: 'cafeco-auth-storage',
+      name: 'cafyco-auth-storage',
       partialize: (state) => ({
         activeStaff: state.activeStaff,
-        isPinLocked: state.isPinLocked,
       }),
     }
   )

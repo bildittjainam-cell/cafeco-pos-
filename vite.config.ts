@@ -10,11 +10,11 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.ico', 'logo192.png', 'logo512.png'],
       manifest: {
-        name: 'CafeCo — Food Truck POS & KDS',
-        short_name: 'CafeCo POS',
+        name: 'Cafyco — Food Truck POS & KDS',
+        short_name: 'Cafyco POS',
         description: 'Offline-resilient Food Truck POS, KDS & QR Ordering SaaS',
-        theme_color: '#0D0F12',
-        background_color: '#0D0F12',
+        theme_color: '#FAF9F6',
+        background_color: '#FAF9F6',
         display: 'standalone',
         icons: [
           {
@@ -36,7 +36,7 @@ export default defineConfig({
             urlPattern: /^https:\/\/images\.unsplash\.com\/.*/i,
             handler: 'CacheFirst',
             options: {
-              cacheName: 'cafeco-menu-images',
+              cacheName: 'cafyco-menu-images',
               expiration: {
                 maxEntries: 60,
                 maxAgeSeconds: 60 * 60 * 24 * 14,

@@ -54,7 +54,7 @@ export function AggregatorQueuePage() {
           </div>
         </div>
 
-        <div className="flex items-center gap-1.5 rounded-xl bg-elevated p-1 border border-white/10">
+        <div className="flex items-center gap-1.5 rounded-xl bg-elevated p-1 border border-border">
           {(
             [
               { id: 'all', label: `All (${orders.filter((o) => o.status !== 'handed_over' && o.status !== 'rejected').length})` },
@@ -81,8 +81,8 @@ export function AggregatorQueuePage() {
           onClick={() => setAutoAccept((a) => !a)}
           className={`touch-target flex items-center gap-2 rounded-xl border px-4 text-xs font-bold transition ${
             autoAccept
-              ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-400'
-              : 'border-white/10 bg-elevated text-ink-muted'
+              ? 'border-emerald-500/40 bg-success/10 text-success'
+              : 'border-border bg-elevated text-ink-muted'
           }`}
         >
           <Zap className="h-4 w-4" />
@@ -113,7 +113,7 @@ export function AggregatorQueuePage() {
                 className={`flex flex-col justify-between rounded-2xl border-2 bg-surface overflow-hidden ${borderClass}`}
               >
                 <div>
-                  <div className="flex items-center justify-between border-b border-white/10 bg-elevated/60 px-4 py-3">
+                  <div className="flex items-center justify-between border-b border-border bg-elevated/60 px-4 py-3">
                     <div>
                       <span
                         className={`inline-block rounded-md px-2 py-0.5 text-[11px] font-bold uppercase ${
@@ -147,7 +147,7 @@ export function AggregatorQueuePage() {
                     </div>
 
                     {order.status === 'incoming' && (
-                      <div className="pt-2 border-t border-white/10">
+                      <div className="pt-2 border-t border-border">
                         <div className="text-[11px] font-semibold text-ink-muted mb-2">
                           Select Prep Time
                         </div>
@@ -160,7 +160,7 @@ export function AggregatorQueuePage() {
                               className={`touch-target rounded-xl border text-xs font-bold transition ${
                                 order.prepMinutes === mins
                                   ? 'border-accent bg-accent/15 text-accent'
-                                  : 'border-white/10 bg-elevated text-ink-muted'
+                                  : 'border-border bg-elevated text-ink-muted'
                               }`}
                             >
                               {mins} min
@@ -171,7 +171,7 @@ export function AggregatorQueuePage() {
                     )}
 
                     {order.riderName && (
-                      <div className="flex items-center justify-between rounded-xl border border-white/10 bg-elevated/70 px-3.5 py-2.5 text-xs">
+                      <div className="flex items-center justify-between rounded-xl border border-border bg-elevated/70 px-3.5 py-2.5 text-xs">
                         <div>
                           <div className="text-[10px] text-ink-muted uppercase">Assigned Rider</div>
                           <div className="font-bold text-ink">
@@ -182,7 +182,7 @@ export function AggregatorQueuePage() {
                           </div>
                         </div>
                         {order.riderPin && (
-                          <span className="rounded-lg bg-surface px-2.5 py-1 font-mono font-bold text-accent border border-white/10">
+                          <span className="rounded-lg bg-surface px-2.5 py-1 font-mono font-bold text-accent border border-border">
                             PIN {order.riderPin}
                           </span>
                         )}
@@ -191,13 +191,13 @@ export function AggregatorQueuePage() {
                   </div>
                 </div>
 
-                <div className="border-t border-white/10 p-3">
+                <div className="border-t border-border p-3">
                   {order.status === 'incoming' && (
                     <div className="grid grid-cols-[100px_1fr] gap-2">
                       <button
                         type="button"
                         onClick={() => updateStatus(order.id, 'rejected')}
-                        className="touch-target rounded-xl bg-rose-500/15 text-xs font-bold text-rose-400 hover:bg-rose-500/25"
+                        className="touch-target rounded-xl bg-danger/10 text-xs font-bold text-danger hover:bg-rose-500/25"
                       >
                         Reject
                       </button>
@@ -226,7 +226,7 @@ export function AggregatorQueuePage() {
                     <button
                       type="button"
                       onClick={() => updateStatus(order.id, 'handed_over')}
-                      className="touch-target w-full rounded-xl border border-white/15 bg-elevated text-xs font-bold text-ink hover:border-accent flex items-center justify-center gap-1.5"
+                      className="touch-target w-full rounded-xl border border-border bg-elevated text-xs font-bold text-ink hover:border-accent flex items-center justify-center gap-1.5"
                     >
                       <Handshake className="h-4 w-4" />
                       Confirm Rider Handover

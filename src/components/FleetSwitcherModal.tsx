@@ -1,3 +1,4 @@
+import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
 import { Check, MapPin, Plus, Truck, X } from 'lucide-react';
 import { useAuthStore } from '@/features/auth/store/authStore';
@@ -11,10 +12,10 @@ export function FleetSwitcherModal({ onClose }: FleetSwitcherModalProps) {
   const navigate = useNavigate();
   const { tenant, setTenant } = useAuthStore();
 
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4">
-      <div className="glass-panel w-full max-w-md rounded-3xl overflow-hidden">
-        <div className="flex items-center justify-between border-b border-white/10 p-5">
+  return createPortal(
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 backdrop-blur-sm p-4">
+      <div className="glass-panel w-full max-w-md max-h-[90vh] overflow-y-auto rounded-3xl">
+        <div className="flex items-center justify-between border-b border-border p-5">
           <div className="flex items-center gap-2.5">
             <Truck className="h-5 w-5 text-accent" />
             <div>
@@ -45,7 +46,7 @@ export function FleetSwitcherModal({ onClose }: FleetSwitcherModalProps) {
                 className={`touch-target w-full flex items-center justify-between rounded-2xl border p-4 text-left transition ${
                   active
                     ? 'border-accent bg-accent/15'
-                    : 'border-white/10 bg-elevated/60 hover:border-white/25'
+                    : 'border-border bg-elevated/60 hover:border-ink/25'
                 }`}
               >
                 <div>
@@ -80,6 +81,7 @@ export function FleetSwitcherModal({ onClose }: FleetSwitcherModalProps) {
           </button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

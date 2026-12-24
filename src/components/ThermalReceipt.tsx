@@ -89,7 +89,7 @@ export function ThermalReceipt({ order, tenant }: ThermalReceiptProps) {
 
       <div className="mt-3 text-center text-[10px]">
         <div>Thank you for rolling by!</div>
-        <div>Powered by CafeCo POS</div>
+        <div>Powered by Cafyco POS</div>
       </div>
     </div>
   );

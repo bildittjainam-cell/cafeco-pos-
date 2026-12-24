@@ -24,6 +24,7 @@ import { useAuthStore } from '@/features/auth/store/authStore';
 import { useOfflineSync } from '@/hooks/useOfflineSync';
 import { FleetSwitcherModal } from './FleetSwitcherModal';
 import { OfflineQueueModal } from './OfflineQueueModal';
+import type { StaffRole } from '@/types/pos';
 
 export function TopNav() {
   const { tenant, activeStaff, lockTerminal, isDemoMode } = useAuthStore();
@@ -31,29 +32,33 @@ export function TopNav() {
   const [fleetOpen, setFleetOpen] = useState(false);
   const [syncModalOpen, setSyncModalOpen] = useState(false);
 
-  const navItems = [
-    { to: '/pos', label: 'POS', icon: ShoppingBag },
-    { to: '/tables', label: 'Tables', icon: UtensilsCrossed },
-    { to: '/aggregators', label: 'Delivery', icon: Truck },
-    { to: '/kds', label: 'KDS', icon: ChefHat },
-    { to: '/orders', label: 'Orders', icon: Receipt },
-    { to: '/inventory', label: 'Stock', icon: Boxes },
-    { to: '/expenses', label: 'Expenses', icon: Wallet },
-    { to: '/loyalty', label: 'Rewards', icon: Award },
-    { to: '/admin', label: 'Admin', icon: LayoutDashboard },
-    { to: '/hardware', label: 'Printers', icon: Printer },
+  const allNavItems: { to: string; label: string; icon: typeof ShoppingBag; roles?: StaffRole[] }[] = [
+    { to: '/pos', label: 'POS', icon: ShoppingBag, roles: ['owner', 'admin', 'cashier'] },
+    { to: '/tables', label: 'Tables', icon: UtensilsCrossed, roles: ['owner', 'admin', 'cashier'] },
+    { to: '/aggregators', label: 'Delivery', icon: Truck, roles: ['owner', 'admin', 'cashier'] },
+    { to: '/kds', label: 'KDS', icon: ChefHat, roles: ['owner', 'admin', 'cashier', 'kitchen'] },
+    { to: '/orders', label: 'Orders', icon: Receipt, roles: ['owner', 'admin', 'cashier'] },
+    { to: '/inventory', label: 'Stock', icon: Boxes, roles: ['owner', 'admin'] },
+    { to: '/expenses', label: 'Expenses', icon: Wallet, roles: ['owner', 'admin'] },
+    { to: '/loyalty', label: 'Rewards', icon: Award, roles: ['owner', 'admin', 'cashier'] },
+    { to: '/admin', label: 'Admin', icon: LayoutDashboard, roles: ['owner', 'admin'] },
+    { to: '/hardware', label: 'Printers', icon: Printer, roles: ['owner', 'admin'] },
     { to: `/board/${tenant.slug}`, label: 'Token TV', icon: Monitor },
     { to: `/menu/${tenant.slug}`, label: 'QR Menu', icon: QrCode },
   ];
 
+  const navItems = allNavItems.filter(
+    (item) => !item.roles || (activeStaff && item.roles.includes(activeStaff.role))
+  );
+
   return (
-    <header className="sticky top-0 z-30 border-b border-white/10 bg-surface/85 backdrop-blur-xl">
+    <header className="sticky top-0 z-30 border-b border-border bg-surface/95 backdrop-blur-sm">
       <div className="mx-auto flex max-w-[1600px] items-center justify-between gap-3 px-4 py-2.5">
         {/* Brand + Tenant Fleet Switcher */}
         <button
           type="button"
           onClick={() => setFleetOpen(true)}
-          className="flex items-center gap-3 shrink-0 text-left rounded-xl p-1 hover:bg-white/5 transition"
+          className="flex items-center gap-3 shrink-0 text-left rounded-xl p-1 hover:bg-elevated transition"
         >
           <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-accent text-white shadow-lg shadow-accent/25">
             <Coffee className="h-5 w-5" />
@@ -63,7 +68,7 @@ export function TopNav() {
               <h1 className="text-sm font-bold tracking-tight text-ink">{tenant.name}</h1>
               <ChevronDown className="h-3.5 w-3.5 text-ink-muted" />
               {isDemoMode && (
-                <span className="rounded-full bg-amber-500/15 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-amber-400">
+                <span className="rounded-full bg-accent-soft px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-accent">
                   Demo
                 </span>
               )}
@@ -74,24 +79,26 @@ export function TopNav() {
           </div>
         </button>
 
-        {/* Navigation Pills */}
-        <nav className="flex items-center gap-1 overflow-x-auto no-scrollbar">
-          {navItems.map(({ to, label, icon: Icon }) => (
-            <NavLink
-              key={to}
-              to={to}
-              className={({ isActive }) =>
-                `touch-target flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold whitespace-nowrap transition-all ${
-                  isActive
-                    ? 'bg-accent text-white shadow-md shadow-accent/25'
-                    : 'bg-elevated/70 text-ink-muted hover:bg-elevated hover:text-ink'
-                }`
-              }
-            >
-              <Icon className="h-4 w-4" />
-              <span className="hidden md:inline">{label}</span>
-            </NavLink>
-          ))}
+        {/* Navigation Pills (Centered with icons, scrollbar underneath) */}
+        <nav className="flex-1 min-w-0 overflow-x-auto nav-scrollbar">
+          <div className="flex w-max min-w-full items-center justify-center gap-1.5 px-1 py-1">
+            {navItems.map(({ to, label, icon: Icon }) => (
+              <NavLink
+                key={to}
+                to={to}
+                className={({ isActive }) =>
+                  `touch-target shrink-0 flex items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-center text-xs font-semibold whitespace-nowrap transition-all ${
+                    isActive
+                      ? 'border-accent bg-accent text-white shadow-sm'
+                      : 'border-border bg-elevated text-ink-muted hover:border-ink/20 hover:text-ink'
+                  }`
+                }
+              >
+                <Icon className="h-4 w-4 shrink-0" />
+                <span>{label}</span>
+              </NavLink>
+            ))}
+          </div>
         </nav>
 
         {/* Status + PIN Lock */}
@@ -102,8 +109,8 @@ export function TopNav() {
             title="Inspect offline queue & sync status"
             className={`touch-target flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition ${
               isOnline
-                ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-400'
-                : 'border-rose-500/30 bg-rose-500/15 text-rose-400'
+                ? 'border-success/30 bg-success/10 text-success'
+                : 'border-danger/30 bg-danger/10 text-danger'
             }`}
           >
             {isSyncing ? (
@@ -124,7 +131,7 @@ export function TopNav() {
           <button
             type="button"
             onClick={lockTerminal}
-            className="touch-target flex items-center gap-1.5 rounded-xl border border-white/10 bg-elevated px-3 py-2 text-xs font-semibold text-ink hover:border-accent/50 hover:text-accent transition"
+            className="touch-target flex items-center gap-1.5 rounded-xl border border-border bg-elevated px-3 py-2 text-xs font-semibold text-ink hover:border-accent/50 hover:text-accent transition"
           >
             <Lock className="h-4 w-4" />
             <span className="hidden lg:inline">Switch PIN</span>

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { supabase } from '@/lib/supabase';
 import {
   enqueueOfflineOrder,
@@ -15,6 +15,7 @@ export function useOfflineSync(tenantId: string) {
   );
   const [pendingOrders, setPendingOrders] = useState<OfflineQueuedOrder[]>([]);
   const [isSyncing, setIsSyncing] = useState(false);
+  const syncLockRef = useRef(false);
   const { addLocalOrder } = useRealtimeOrders(tenantId);
 
   const refreshQueue = useCallback(async () => {
@@ -27,10 +28,11 @@ export function useOfflineSync(tenantId: string) {
   }, []);
 
   const syncPendingOrders = useCallback(async () => {
-    if (!navigator.onLine || isSyncing) return;
+    if (!navigator.onLine || syncLockRef.current) return;
     const queued = await getPendingOfflineOrders();
     if (queued.length === 0) return;
 
+    syncLockRef.current = true;
     setIsSyncing(true);
     try {
       for (const order of queued) {
@@ -48,7 +50,6 @@ export function useOfflineSync(tenantId: string) {
             notes: order.notes,
             synced_from_offline: true,
             client_order_id: order.client_order_id,
-            created_by: order.created_by,
             items: order.items.map((i) => ({
               menu_item_id: i.menu_item_id,
               quantity: i.quantity,
@@ -64,9 +65,10 @@ export function useOfflineSync(tenantId: string) {
       }
       await refreshQueue();
     } finally {
+      syncLockRef.current = false;
       setIsSyncing(false);
     }
-  }, [isSyncing, refreshQueue]);
+  }, [refreshQueue]);
 
   useEffect(() => {
     refreshQueue();
@@ -95,6 +97,7 @@ export function useOfflineSync(tenantId: string) {
     const dateCode = nowIso.slice(0, 10).replace(/-/g, '');
 
     // If online & Supabase is connected, call Edge Function atomically
+    let shouldQueueOffline = !isOnline;
     if (isOnline && fromSupabase) {
       try {
         const { data, error } = await supabase.functions.invoke('create-order', {
@@ -111,7 +114,6 @@ export function useOfflineSync(tenantId: string) {
             notes: payload.notes,
             synced_from_offline: false,
             client_order_id: clientOrderId,
-            created_by: payload.created_by,
             items: payload.items.map((i) => ({
               menu_item_id: i.menu_item_id,
               quantity: i.quantity,
@@ -125,12 +127,24 @@ export function useOfflineSync(tenantId: string) {
           addLocalOrder(data.order as OrderWithItems);
           return { order: data.order as OrderWithItems, offlineQueued: false };
         }
-      } catch {
-        // Fall through to offline queue
+        if (error) {
+          const isNetworkErr =
+            error.name === 'FunctionsFetchError' ||
+            /fetch|network|failed to send/i.test(error.message ?? '');
+          if (!isNetworkErr) {
+            throw new Error(data?.error || error.message || 'Order rejected by server');
+          }
+          shouldQueueOffline = true;
+        }
+      } catch (err) {
+        if (err instanceof Error && !/fetch|network|failed to send/i.test(err.message)) {
+          throw err;
+        }
+        shouldQueueOffline = true;
       }
     }
 
-    // Queue in IndexedDB when offline or in demo mode
+    // Queue in IndexedDB when offline or network is unreachable
     const queuedOrder: OfflineQueuedOrder = {
       ...payload,
       client_order_id: clientOrderId,
@@ -138,7 +152,7 @@ export function useOfflineSync(tenantId: string) {
       local_token_number: localToken,
     };
 
-    if (!isOnline) {
+    if (shouldQueueOffline) {
       await enqueueOfflineOrder(queuedOrder);
       await refreshQueue();
     }
@@ -161,7 +175,7 @@ export function useOfflineSync(tenantId: string) {
       split_details: payload.split_details,
       customer_phone: payload.customer_phone,
       notes: payload.notes,
-      synced_from_offline: !isOnline,
+      synced_from_offline: shouldQueueOffline,
       client_order_id: clientOrderId,
       created_by: payload.created_by,
       created_at: nowIso,
@@ -182,7 +196,7 @@ export function useOfflineSync(tenantId: string) {
     };
 
     addLocalOrder(localOrder);
-    return { order: localOrder, offlineQueued: !isOnline };
+    return { order: localOrder, offlineQueued: shouldQueueOffline };
   };
 
   return {

@@ -1,4 +1,4 @@
--- CafeCo Phase 7: Promo Codes Engine & Staff Audit Logs
+-- Cafyco Phase 7: Promo Codes Engine & Staff Audit Logs
 -- Version: 006_phase7_promos
 
 create table if not exists public.promo_codes (

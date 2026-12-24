@@ -1,4 +1,4 @@
--- CafeCo Multi-Tenant Food Truck POS, KDS & QR Ordering Schema
+-- Cafyco Multi-Tenant Food Truck POS, KDS & QR Ordering Schema
 -- Version: 001_init
 
 create extension if not exists "pgcrypto";

@@ -1,31 +1,33 @@
 import type { Config } from 'tailwindcss';
 
 export default {
-  darkMode: ['class'],
   content: ['./index.html', './src/**/*.{ts,tsx}'],
   theme: {
     extend: {
       colors: {
-        canvas: 'hsl(var(--bg-canvas))',
-        surface: 'hsl(var(--bg-surface))',
-        elevated: 'hsl(var(--bg-elevated))',
+        canvas: '#FAF9F6',
+        surface: '#FFFFFF',
+        elevated: '#F3F0F4',
         ink: {
-          DEFAULT: 'hsl(var(--text-primary))',
-          muted: 'hsl(var(--text-muted))',
+          DEFAULT: '#1C1B1E',
+          secondary: '#2B2A2D',
+          muted: '#5F5E61',
         },
-        border: 'hsl(var(--border-subtle))',
+        border: '#E4E1E6',
         accent: {
-          DEFAULT: 'hsl(var(--accent-primary))',
-          hover: 'hsl(var(--accent-hover))',
-          foreground: 'hsl(var(--accent-foreground))',
+          DEFAULT: '#D96B27',
+          hover: '#C25B1B',
+          soft: '#FFEDE6',
+          foreground: '#FFFFFF',
         },
+        success: '#2E7D32',
+        danger: '#C62828',
         emerald: {
-          pos: '#10B981',
+          pos: '#2E7D32',
         },
         amber: {
-          pos: '#F59E0B',
+          pos: '#D96B27',
         },
-        danger: 'hsl(var(--status-danger))',
       },
       borderRadius: {
         figma: 'var(--radius-figma)',

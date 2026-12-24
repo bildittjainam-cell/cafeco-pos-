@@ -55,11 +55,22 @@ export function OrderHistoryPage() {
     const itemsSum = activeOrder.order_items
       .filter((i) => selectedItemIds.includes(i.id))
       .reduce((s, i) => s + Number(i.line_total), 0);
-    return Number((itemsSum * (1 + tenant.tax_rate_percent / 100)).toFixed(2));
+    const subtotal = Number(activeOrder.subtotal) || 0;
+    const discount = Number(activeOrder.discount_amount) || 0;
+    const discountRatio = subtotal > 0 ? Math.max(0, 1 - discount / subtotal) : 1;
+    const discountedSum = itemsSum * discountRatio;
+    return Number((discountedSum * (1 + tenant.tax_rate_percent / 100)).toFixed(2));
   }, [activeOrder, selectedItemIds, tenant.tax_rate_percent]);
 
+  const isActiveOrderRefunded = Boolean(
+    activeOrder &&
+      (activeOrder.payment_status === 'refunded' ||
+        activeOrder.payment_status === 'partial_refund' ||
+        localRefunds[activeOrder.id])
+  );
+
   const handleRefund = async () => {
-    if (!activeOrder) return;
+    if (!activeOrder || isActiveOrderRefunded) return;
     const isPartial =
       selectedItemIds.length > 0 && selectedItemIds.length < activeOrder.order_items.length;
     setLocalRefunds((prev) => ({ ...prev, [activeOrder.id]: refundAmount }));
@@ -68,6 +79,8 @@ export function OrderHistoryPage() {
         .from('orders')
         .update({
           payment_status: isPartial ? 'partial_refund' : 'refunded',
+          refunded_amount: refundAmount,
+          refund_reason: refundReason,
         })
         .eq('id', activeOrder.id);
       void refetch();
@@ -90,7 +103,7 @@ export function OrderHistoryPage() {
           </div>
         </div>
 
-        <div className="flex items-center gap-1.5 rounded-xl bg-elevated p-1 border border-white/10">
+        <div className="flex items-center gap-1.5 rounded-xl bg-elevated p-1 border border-border">
           {(
             [
               { id: 'all', label: `All (${orders.length})` },
@@ -119,7 +132,7 @@ export function OrderHistoryPage() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search #token, order, table..."
-            className="touch-target w-full rounded-xl border border-white/10 bg-elevated pl-10 pr-4 text-xs text-ink placeholder:text-ink-muted focus:border-accent focus:outline-none"
+            className="touch-target w-full rounded-xl border border-border bg-elevated pl-10 pr-4 text-xs text-ink placeholder:text-ink-muted focus:border-accent focus:outline-none"
           />
         </div>
       </div>
@@ -145,7 +158,7 @@ export function OrderHistoryPage() {
                 className={`touch-target w-full flex items-center justify-between rounded-2xl border p-4 text-left transition ${
                   isSelected
                     ? 'border-accent bg-accent/10'
-                    : 'border-white/10 bg-surface hover:border-white/25'
+                    : 'border-border bg-surface hover:border-ink/25'
                 }`}
               >
                 <div className="flex items-center gap-3.5">
@@ -170,8 +183,8 @@ export function OrderHistoryPage() {
                   <span
                     className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
                       isRefunded
-                        ? 'bg-rose-500/15 text-rose-400'
-                        : 'bg-emerald-500/15 text-emerald-400'
+                        ? 'bg-danger/10 text-danger'
+                        : 'bg-success/10 text-success'
                     }`}
                   >
                     {isRefunded ? 'Refunded' : 'Settled'}
@@ -189,7 +202,7 @@ export function OrderHistoryPage() {
         {/* Right: Order Inspector & Refund */}
         {activeOrder && (
           <aside className="glass-panel rounded-2xl p-5 space-y-4">
-            <div className="flex items-start justify-between border-b border-white/10 pb-3">
+            <div className="flex items-start justify-between border-b border-border pb-3">
               <div>
                 <h3 className="text-lg font-bold text-ink">
                   Order #{String(activeOrder.token_number).padStart(2, '0')}
@@ -198,7 +211,7 @@ export function OrderHistoryPage() {
                   {activeOrder.order_number} • {activeOrder.payment_method.toUpperCase()}
                 </p>
               </div>
-              <span className="rounded-full bg-emerald-500/15 px-2.5 py-1 text-[11px] font-bold text-emerald-400">
+              <span className="rounded-full bg-success/10 px-2.5 py-1 text-[11px] font-bold text-success">
                 {localRefunds[activeOrder.id] ? 'Refunded' : activeOrder.payment_status}
               </span>
             </div>
@@ -218,13 +231,13 @@ export function OrderHistoryPage() {
                       className={`touch-target w-full flex items-center justify-between rounded-xl border p-3 text-left text-xs transition ${
                         checked
                           ? 'border-accent bg-accent/10'
-                          : 'border-white/10 bg-elevated/60'
+                          : 'border-border bg-elevated/60'
                       }`}
                     >
                       <div className="flex items-center gap-2.5">
                         <span
                           className={`flex h-5 w-5 items-center justify-center rounded-md border ${
-                            checked ? 'border-accent bg-accent text-white' : 'border-white/25'
+                            checked ? 'border-accent bg-accent text-white' : 'border-ink/25'
                           }`}
                         >
                           {checked && <Check className="h-3.5 w-3.5" />}
@@ -248,7 +261,7 @@ export function OrderHistoryPage() {
               <select
                 value={refundReason}
                 onChange={(e) => setRefundReason(e.target.value)}
-                className="touch-target w-full rounded-xl border border-white/10 bg-elevated px-3 text-xs font-semibold text-ink focus:border-accent focus:outline-none"
+                className="touch-target w-full rounded-xl border border-border bg-elevated px-3 text-xs font-semibold text-ink focus:border-accent focus:outline-none"
               >
                 {REFUND_REASONS.map((r) => (
                   <option key={r} value={r}>
@@ -258,18 +271,18 @@ export function OrderHistoryPage() {
               </select>
             </div>
 
-            <div className="grid grid-cols-2 gap-2.5 pt-2 border-t border-white/10">
+            <div className="grid grid-cols-2 gap-2.5 pt-2 border-t border-border">
               <button
                 type="button"
                 onClick={triggerThermalPrint}
-                className="touch-target flex items-center justify-center gap-1.5 rounded-xl border border-white/15 bg-elevated text-xs font-bold text-ink hover:border-accent"
+                className="touch-target flex items-center justify-center gap-1.5 rounded-xl border border-border bg-elevated text-xs font-bold text-ink hover:border-accent"
               >
                 <Printer className="h-4 w-4" />
                 Reprint Receipt
               </button>
               <button
                 type="button"
-                disabled={Boolean(localRefunds[activeOrder.id])}
+                disabled={isActiveOrderRefunded}
                 onClick={() => void handleRefund()}
                 className="touch-target flex items-center justify-center gap-1.5 rounded-xl bg-rose-600 text-xs font-bold text-white hover:bg-rose-500 disabled:opacity-40"
               >

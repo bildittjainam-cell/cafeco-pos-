@@ -38,14 +38,14 @@ export function InventoryPage() {
             <h2 className="text-base font-bold text-ink">Truck Inventory &amp; Raw Materials</h2>
             <p className="text-xs text-ink-muted">
               Stock Value: <strong className="text-ink">{tenant.currency_symbol}{totalValue.toLocaleString('en-IN')}</strong> •{' '}
-              <span className={lowCount > 0 ? 'text-amber-400 font-semibold' : 'text-emerald-400'}>
+              <span className={lowCount > 0 ? 'text-accent font-semibold' : 'text-success'}>
                 {lowCount} Low Stock Alerts
               </span>
             </p>
           </div>
         </div>
 
-        <div className="flex items-center gap-1.5 rounded-xl bg-elevated p-1 border border-white/10 overflow-x-auto no-scrollbar">
+        <div className="flex items-center gap-1.5 rounded-xl bg-elevated p-1 border border-border overflow-x-auto no-scrollbar">
           {[
             { id: 'all', label: 'All' },
             { id: 'low', label: `Low Stock (${lowCount})` },
@@ -87,17 +87,17 @@ export function InventoryPage() {
                   <p className="text-xs text-ink-muted">{item.supplierName}</p>
                 </div>
                 {isLow && (
-                  <span className="flex items-center gap-1 rounded-full bg-amber-500/15 px-2.5 py-1 text-[10px] font-bold text-amber-400">
+                  <span className="flex items-center gap-1 rounded-full bg-accent-soft px-2.5 py-1 text-[10px] font-bold text-accent">
                     <AlertTriangle className="h-3 w-3" />
                     Reorder
                   </span>
                 )}
               </div>
 
-              <div className="flex items-center justify-between rounded-xl border border-white/10 bg-elevated/60 px-4 py-3">
+              <div className="flex items-center justify-between rounded-xl border border-border bg-elevated/60 px-4 py-3">
                 <div>
                   <div className="text-[11px] text-ink-muted">On Hand</div>
-                  <div className={`text-xl font-black ${isLow ? 'text-amber-400' : 'text-ink'}`}>
+                  <div className={`text-xl font-black ${isLow ? 'text-accent' : 'text-ink'}`}>
                     {item.currentStock} {item.unit}
                   </div>
                 </div>
@@ -111,7 +111,7 @@ export function InventoryPage() {
                 <button
                   type="button"
                   onClick={() => adjustStock(item.id, -1)}
-                  className="touch-target flex items-center justify-center gap-1.5 rounded-xl border border-white/10 bg-elevated text-xs font-bold text-ink-muted hover:text-ink"
+                  className="touch-target flex items-center justify-center gap-1.5 rounded-xl border border-border bg-elevated text-xs font-bold text-ink-muted hover:text-ink"
                 >
                   <Minus className="h-4 w-4" />
                   Use 1 {item.unit}

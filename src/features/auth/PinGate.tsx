@@ -5,7 +5,7 @@ import { useCart } from '@/hooks/useCart';
 import { isSupabaseConfigured, supabase } from '@/lib/supabase';
 
 export function PinGate() {
-  const { tenant, staffList, activeStaff, verifyAndSwitchStaff, setSession } = useAuthStore();
+  const { tenant, staffList, activeStaff, isDemoMode, verifyAndSwitchStaff, setSession } = useAuthStore();
   const { items, getTotals } = useCart();
   const [selectedId, setSelectedId] = useState<string>(activeStaff?.id ?? staffList[0]?.id ?? '');
   const [pin, setPin] = useState('');
@@ -38,7 +38,11 @@ export function PinGate() {
     if (!selectedStaff || currentPin.length < 4) return;
     const ok = await verifyAndSwitchStaff(selectedStaff.id, currentPin);
     if (!ok) {
-      setError('Invalid PIN. Demo PINs: Owner 1111 • Cashier 2222 • Kitchen 3333');
+      setError(
+        isDemoMode
+          ? 'Invalid PIN. Demo PINs: Owner 1111 • Cashier 2222 • Kitchen 3333'
+          : 'Invalid PIN. Please try again.'
+      );
       setPin('');
     }
   };
@@ -59,7 +63,7 @@ export function PinGate() {
   return (
     <div className="min-h-screen bg-canvas text-ink flex flex-col lg:flex-row">
       {/* Left: Staff Profile Switcher */}
-      <div className="w-full lg:w-[400px] border-b lg:border-b-0 lg:border-r border-white/10 bg-surface/60 p-6 flex flex-col justify-between">
+      <div className="w-full lg:w-[400px] border-b lg:border-b-0 lg:border-r border-border bg-surface/60 p-6 flex flex-col justify-between">
         <div>
           <div className="flex items-center gap-3 mb-8">
             <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-accent text-white shadow-lg shadow-accent/30">
@@ -91,7 +95,7 @@ export function PinGate() {
                   className={`touch-target w-full flex items-center justify-between rounded-2xl border p-4 text-left transition-all ${
                     isSelected
                       ? 'border-accent bg-accent/10 shadow-lg shadow-accent/10'
-                      : 'border-white/10 bg-elevated/50 hover:border-white/20'
+                      : 'border-border bg-elevated/50 hover:border-border'
                   }`}
                 >
                   <div className="flex items-center gap-3.5">
@@ -111,7 +115,7 @@ export function PinGate() {
                   </div>
                   <span
                     className={`h-2.5 w-2.5 rounded-full ${
-                      staff.is_active ? 'bg-emerald-400' : 'bg-zinc-600'
+                      staff.is_active ? 'bg-success' : 'bg-ink-muted'
                     }`}
                   />
                 </button>
@@ -129,15 +133,17 @@ export function PinGate() {
               </span>
             </div>
           )}
-          <div className="rounded-xl border border-white/10 bg-elevated/50 p-3 text-[11px] text-ink-muted">
-            Demo PINs: <span className="text-ink font-mono">1111</span> (Owner) •{' '}
-            <span className="text-ink font-mono">2222</span> (Cashier) •{' '}
-            <span className="text-ink font-mono">3333</span> (Kitchen)
-          </div>
+          {isDemoMode && (
+            <div className="rounded-xl border border-border bg-elevated/50 p-3 text-[11px] text-ink-muted">
+              Demo PINs: <span className="text-ink font-mono">1111</span> (Owner) •{' '}
+              <span className="text-ink font-mono">2222</span> (Cashier) •{' '}
+              <span className="text-ink font-mono">3333</span> (Kitchen)
+            </div>
+          )}
           <button
             type="button"
             onClick={() => setCloudModalOpen(true)}
-            className="touch-target w-full flex items-center justify-center gap-2 rounded-xl border border-white/10 bg-elevated/70 text-xs font-semibold text-ink-muted hover:text-ink hover:border-accent transition"
+            className="touch-target w-full flex items-center justify-center gap-2 rounded-xl border border-border bg-elevated/70 text-xs font-semibold text-ink-muted hover:text-ink hover:border-accent transition"
           >
             <Cloud className="h-4 w-4 text-accent" />
             {isSupabaseConfigured ? 'Supabase Cloud Sign-In' : 'Connect Supabase Cloud'}
@@ -149,7 +155,7 @@ export function PinGate() {
       <div className="flex-1 flex items-center justify-center p-6">
         <div className="w-full max-w-sm">
           <div className="text-center mb-8">
-            <div className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-elevated px-3 py-1 text-xs text-ink-muted mb-3">
+            <div className="inline-flex items-center gap-1.5 rounded-full border border-border bg-elevated px-3 py-1 text-xs text-ink-muted mb-3">
               <ShieldCheck className="h-3.5 w-3.5 text-accent" />
               PIN Terminal Lock
             </div>
@@ -169,14 +175,14 @@ export function PinGate() {
                 className={`h-4 w-4 rounded-full border-2 transition-all ${
                   idx < pin.length
                     ? 'border-accent bg-accent scale-110 shadow-md shadow-accent/40'
-                    : 'border-white/25 bg-transparent'
+                    : 'border-ink/25 bg-transparent'
                 }`}
               />
             ))}
           </div>
 
           {error && (
-            <p className="mb-4 text-center text-xs font-medium text-rose-400">{error}</p>
+            <p className="mb-4 text-center text-xs font-medium text-danger">{error}</p>
           )}
 
           {/* Numpad Grid */}
@@ -186,7 +192,7 @@ export function PinGate() {
                 key={digit}
                 type="button"
                 onClick={() => handleDigit(digit)}
-                className="h-16 rounded-2xl border border-white/10 bg-surface text-2xl font-semibold text-ink hover:bg-elevated active:scale-95 transition"
+                className="h-16 rounded-2xl border border-border bg-surface text-2xl font-semibold text-ink hover:bg-elevated active:scale-95 transition"
               >
                 {digit}
               </button>
@@ -195,7 +201,7 @@ export function PinGate() {
             <button
               type="button"
               onClick={handleClear}
-              className="h-16 rounded-2xl border border-white/10 bg-elevated/70 text-sm font-semibold text-ink-muted hover:text-ink active:scale-95 transition"
+              className="h-16 rounded-2xl border border-border bg-elevated/70 text-sm font-semibold text-ink-muted hover:text-ink active:scale-95 transition"
             >
               Clear
             </button>
@@ -203,7 +209,7 @@ export function PinGate() {
             <button
               type="button"
               onClick={() => handleDigit('0')}
-              className="h-16 rounded-2xl border border-white/10 bg-surface text-2xl font-semibold text-ink hover:bg-elevated active:scale-95 transition"
+              className="h-16 rounded-2xl border border-border bg-surface text-2xl font-semibold text-ink hover:bg-elevated active:scale-95 transition"
             >
               0
             </button>
@@ -220,7 +226,7 @@ export function PinGate() {
       </div>
 
       {cloudModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 backdrop-blur-sm p-4">
           <form
             onSubmit={async (e) => {
               e.preventDefault();
@@ -257,8 +263,8 @@ export function PinGate() {
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="owner@cafeco.app"
-              className="w-full rounded-xl border border-white/10 bg-elevated px-3.5 py-2.5 text-sm text-ink"
+              placeholder="owner@cafyco.app"
+              className="w-full rounded-xl border border-border bg-elevated px-3.5 py-2.5 text-sm text-ink"
             />
             <input
               type="password"
@@ -266,9 +272,9 @@ export function PinGate() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Password"
-              className="w-full rounded-xl border border-white/10 bg-elevated px-3.5 py-2.5 text-sm text-ink"
+              className="w-full rounded-xl border border-border bg-elevated px-3.5 py-2.5 text-sm text-ink"
             />
-            {authMsg && <p className="text-xs text-rose-400">{authMsg}</p>}
+            {authMsg && <p className="text-xs text-danger">{authMsg}</p>}
             <button
               type="submit"
               className="touch-target w-full rounded-xl bg-accent py-3 text-xs font-bold text-white"

@@ -1,4 +1,4 @@
-project_id = "cafeco-pos"
+project_id = "cafyco-pos"
 
 [api]
 enabled = true

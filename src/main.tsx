@@ -17,7 +17,7 @@ class AppErrorBoundary extends Component<{ children: ReactNode }, ErrorBoundaryS
   }
 
   componentDidCatch(error: Error, info: ErrorInfo) {
-    console.error('CafeCo Runtime Error:', error, info);
+    console.error('Cafyco Runtime Error:', error, info);
   }
 
   render() {

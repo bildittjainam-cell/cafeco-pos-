@@ -30,7 +30,7 @@ export function TokenBoardPage() {
           </div>
         </div>
         <div className="text-right">
-          <div className="text-xs font-semibold uppercase tracking-widest text-emerald-400">
+          <div className="text-xs font-semibold uppercase tracking-widest text-success">
             ● Live
           </div>
           <div className="text-xs text-ink-muted">
@@ -43,12 +43,12 @@ export function TokenBoardPage() {
       <div className="flex-1 grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Preparing */}
         <section className="glass-panel rounded-3xl p-6 flex flex-col">
-          <div className="flex items-center justify-between border-b border-white/10 pb-4 mb-5">
+          <div className="flex items-center justify-between border-b border-border pb-4 mb-5">
             <div className="flex items-center gap-2.5">
-              <Clock className="h-6 w-6 text-amber-400" />
+              <Clock className="h-6 w-6 text-accent" />
               <h2 className="text-2xl font-black tracking-tight">Now Preparing</h2>
             </div>
-            <span className="rounded-full bg-amber-500/15 px-3 py-1 text-sm font-bold text-amber-400">
+            <span className="rounded-full bg-accent-soft px-3 py-1 text-sm font-bold text-accent">
               {preparing.length}
             </span>
           </div>
@@ -62,7 +62,7 @@ export function TokenBoardPage() {
               {preparing.map((o) => (
                 <div
                   key={o.id}
-                  className="rounded-2xl border border-amber-500/40 bg-amber-500/10 p-5 text-center"
+                  className="rounded-2xl border border-amber-500/40 bg-accent-soft p-5 text-center"
                 >
                   <div className="text-4xl font-black tracking-tight text-amber-300">
                     #{String(o.token_number).padStart(2, '0')}
@@ -77,15 +77,15 @@ export function TokenBoardPage() {
         </section>
 
         {/* Ready */}
-        <section className="glass-panel rounded-3xl p-6 flex flex-col border-emerald-500/30">
-          <div className="flex items-center justify-between border-b border-white/10 pb-4 mb-5">
+        <section className="glass-panel rounded-3xl p-6 flex flex-col border-success/30">
+          <div className="flex items-center justify-between border-b border-border pb-4 mb-5">
             <div className="flex items-center gap-2.5">
-              <CheckCircle2 className="h-6 w-6 text-emerald-400" />
-              <h2 className="text-2xl font-black tracking-tight text-emerald-400">
+              <CheckCircle2 className="h-6 w-6 text-success" />
+              <h2 className="text-2xl font-black tracking-tight text-success">
                 Ready for Pickup
               </h2>
             </div>
-            <span className="rounded-full bg-emerald-500/15 px-3 py-1 text-sm font-bold text-emerald-400">
+            <span className="rounded-full bg-success/10 px-3 py-1 text-sm font-bold text-success">
               {ready.length}
             </span>
           </div>
@@ -99,9 +99,9 @@ export function TokenBoardPage() {
               {ready.map((o) => (
                 <div
                   key={o.id}
-                  className="rounded-2xl border-2 border-emerald-400 bg-emerald-500/20 p-5 text-center shadow-lg shadow-emerald-500/20 animate-pulse"
+                  className="rounded-2xl border-2 border-success bg-success/15 p-5 text-center shadow-lg shadow-emerald-500/20 animate-pulse"
                 >
-                  <div className="text-5xl font-black tracking-tight text-emerald-300">
+                  <div className="text-5xl font-black tracking-tight text-success">
                     #{String(o.token_number).padStart(2, '0')}
                   </div>
                   <div className="mt-1 text-xs font-bold uppercase text-emerald-200">

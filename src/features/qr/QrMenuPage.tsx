@@ -1,26 +1,79 @@
 import { useMemo, useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { CheckCircle2, Clock, Coffee, Leaf, Minus, Plus, ShoppingBag, Sparkles } from 'lucide-react';
+import { motion } from 'framer-motion';
+import { Coffee, Leaf, Minus, Plus, ShoppingBag } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
 import { useTenant } from '@/hooks/useTenant';
-import { useCart } from '@/hooks/useCart';
 import { useOfflineSync } from '@/hooks/useOfflineSync';
 import { useRealtimeOrders } from '@/hooks/useRealtimeOrders';
-import type { MenuItemWithModifiers, SelectedModifier } from '@/types/pos';
+import type { CartItem, MenuItemWithModifiers, SelectedModifier } from '@/types/pos';
 import { ModifierModal } from '@/features/pos/ModifierModal';
+import { OrderTokenFlipCard } from './OrderTokenFlipCard';
 
 export function QrMenuPage() {
   const { tenantSlug } = useParams<{ tenantSlug: string }>();
   const { tenant, categories, menuItems, fromSupabase } = useTenant(tenantSlug);
-  const {
-    items: cartItems,
-    addItem,
-    updateQuantity,
-    clearCart,
-    getTotals,
-  } = useCart();
+  const [cartItems, setCartItems] = useState<CartItem[]>([]);
+  const [orderError, setOrderError] = useState<string | null>(null);
   const { submitOrder } = useOfflineSync(tenant.id);
   const { orders } = useRealtimeOrders(tenant.id, false);
+
+  const addItem = (
+    menuItem: MenuItemWithModifiers,
+    selectedModifiers: SelectedModifier[],
+    quantity = 1,
+    kitchenNotes = ''
+  ) => {
+    const modDelta = selectedModifiers.reduce((acc, m) => acc + Number(m.price_delta), 0);
+    const unitPrice = Number(menuItem.base_price) + modDelta;
+    const modIds = selectedModifiers.map((m) => m.id).sort().join(',');
+    const cartItemId = `${menuItem.id}::${modIds}::${kitchenNotes.trim().toLowerCase()}`;
+    setCartItems((prev) => {
+      const existing = prev.find((i) => i.cartItemId === cartItemId);
+      if (existing) {
+        return prev.map((i) =>
+          i.cartItemId === cartItemId
+            ? {
+                ...i,
+                quantity: i.quantity + quantity,
+                lineTotal: Number(((i.quantity + quantity) * i.unitPrice).toFixed(2)),
+              }
+            : i
+        );
+      }
+      return [
+        ...prev,
+        {
+          cartItemId,
+          menuItem,
+          quantity,
+          selectedModifiers,
+          kitchenNotes,
+          unitPrice,
+          lineTotal: Number((unitPrice * quantity).toFixed(2)),
+        },
+      ];
+    });
+  };
+
+  const updateQuantity = (cartItemId: string, delta: number) => {
+    setCartItems((prev) =>
+      prev
+        .map((item) => {
+          if (item.cartItemId !== cartItemId) return item;
+          const nextQty = item.quantity + delta;
+          if (nextQty <= 0) return null;
+          return {
+            ...item,
+            quantity: nextQty,
+            lineTotal: Number((nextQty * item.unitPrice).toFixed(2)),
+          };
+        })
+        .filter((i): i is CartItem => i !== null)
+    );
+  };
+
+  const clearCart = () => setCartItems([]);
 
   const [selectedCat, setSelectedCat] = useState<string>('all');
   const [vegOnly, setVegOnly] = useState(false);
@@ -43,7 +96,10 @@ export function QrMenuPage() {
     });
   }, [menuItems, selectedCat, vegOnly]);
 
-  const { itemCount, subtotal, taxAmount, totalAmount } = getTotals(tenant.tax_rate_percent);
+  const itemCount = cartItems.reduce((sum, i) => sum + i.quantity, 0);
+  const subtotal = Number(cartItems.reduce((sum, i) => sum + i.lineTotal, 0).toFixed(2));
+  const taxAmount = Number(((subtotal * tenant.tax_rate_percent) / 100).toFixed(2));
+  const totalAmount = Number((subtotal + taxAmount).toFixed(2));
 
   const handleAddTap = (item: MenuItemWithModifiers) => {
     if (!item.is_available) return;
@@ -62,6 +118,7 @@ export function QrMenuPage() {
 
   const handlePlaceQrOrder = async () => {
     if (cartItems.length === 0) return;
+    setOrderError(null);
     setIsPlacing(true);
     try {
       const { order } = await submitOrder(
@@ -71,7 +128,7 @@ export function QrMenuPage() {
           order_type: 'takeaway',
           table_label: 'QR Window Pickup',
           payment_method: 'upi',
-          payment_status: 'paid',
+          payment_status: 'unpaid',
           split_details: null,
           discount_amount: 0,
           customer_phone: whatsappPhone || null,
@@ -96,85 +153,21 @@ export function QrMenuPage() {
       setTrackedOrderId(order.id);
       setCartOpen(false);
       clearCart();
+    } catch (err) {
+      setOrderError(err instanceof Error ? err.message : 'Unable to place order');
     } finally {
       setIsPlacing(false);
     }
   };
 
-  // Live Order Token Tracker View
+  // 3D Live Order Token Flip Card View
   if (trackedOrder) {
-    const steps = ['pending', 'preparing', 'ready', 'completed'] as const;
-    const currentIdx = Math.max(0, steps.indexOf(trackedOrder.status as (typeof steps)[number]));
-
     return (
-      <div className="mx-auto max-w-md px-4 py-8">
-        <div className="glass-panel rounded-3xl p-6 text-center">
-          <div className="inline-flex items-center gap-1.5 rounded-full bg-accent/15 px-3 py-1 text-xs font-bold text-accent">
-            <Sparkles className="h-3.5 w-3.5" />
-            Live Truck Order Tracker
-          </div>
-          <h2 className="mt-4 text-5xl font-black tracking-tight text-ink">
-            #{String(trackedOrder.token_number).padStart(2, '0')}
-          </h2>
-          <p className="mt-2 text-sm font-semibold capitalize text-emerald-400">
-            Status: {trackedOrder.status}
-          </p>
-          <p className="text-xs text-ink-muted mt-1">{trackedOrder.order_number}</p>
-
-          {/* Progress Steps */}
-          <div className="mt-6 grid grid-cols-4 gap-2 text-[11px] font-semibold">
-            {steps.map((st, idx) => (
-              <div key={st} className="flex flex-col items-center gap-1.5">
-                <div
-                  className={`flex h-8 w-8 items-center justify-center rounded-full border ${
-                    idx <= currentIdx
-                      ? 'border-emerald-400 bg-emerald-500 text-black'
-                      : 'border-white/15 bg-elevated text-ink-muted'
-                  }`}
-                >
-                  {idx <= currentIdx ? (
-                    <CheckCircle2 className="h-4 w-4" />
-                  ) : (
-                    <Clock className="h-4 w-4" />
-                  )}
-                </div>
-                <span className={idx <= currentIdx ? 'text-ink capitalize' : 'text-ink-muted capitalize'}>
-                  {st}
-                </span>
-              </div>
-            ))}
-          </div>
-
-          <div className="mt-6 rounded-2xl border border-white/10 bg-elevated/60 p-4 text-left space-y-2">
-            {trackedOrder.order_items.map((item) => (
-              <div key={item.id} className="flex justify-between text-xs">
-                <span className="text-ink font-medium">
-                  {item.quantity}× {item.item_name_snapshot}
-                </span>
-                <span className="text-ink-muted">
-                  {tenant.currency_symbol}
-                  {Number(item.line_total).toFixed(0)}
-                </span>
-              </div>
-            ))}
-            <div className="border-t border-white/10 pt-2 flex justify-between text-sm font-bold text-ink">
-              <span>Total Paid</span>
-              <span>
-                {tenant.currency_symbol}
-                {Number(trackedOrder.total_amount).toFixed(2)}
-              </span>
-            </div>
-          </div>
-
-          <button
-            type="button"
-            onClick={() => setTrackedOrderId(null)}
-            className="touch-target mt-6 w-full rounded-xl border border-white/15 bg-elevated py-3 text-xs font-bold text-ink hover:border-accent"
-          >
-            Order More Items
-          </button>
-        </div>
-      </div>
+      <OrderTokenFlipCard
+        order={trackedOrder}
+        tenant={tenant}
+        onOrderMore={() => setTrackedOrderId(null)}
+      />
     );
   }
 
@@ -198,8 +191,8 @@ export function QrMenuPage() {
           onClick={() => setVegOnly((v) => !v)}
           className={`touch-target flex items-center gap-1.5 rounded-xl border px-3 text-xs font-bold transition ${
             vegOnly
-              ? 'border-emerald-400 bg-emerald-500/15 text-emerald-400'
-              : 'border-white/10 bg-elevated text-ink-muted'
+              ? 'border-success bg-success/10 text-success'
+              : 'border-border bg-elevated text-ink-muted'
           }`}
         >
           <Leaf className="h-4 w-4" />
@@ -212,8 +205,10 @@ export function QrMenuPage() {
         <button
           type="button"
           onClick={() => setSelectedCat('all')}
-          className={`touch-target rounded-full px-4 text-xs font-bold whitespace-nowrap ${
-            selectedCat === 'all' ? 'bg-accent text-white' : 'bg-surface text-ink-muted'
+          className={`touch-target rounded-full border px-4 text-xs font-bold whitespace-nowrap transition ${
+            selectedCat === 'all'
+              ? 'border-accent bg-accent-soft text-accent'
+              : 'border-border bg-surface text-ink-muted'
           }`}
         >
           All
@@ -223,8 +218,10 @@ export function QrMenuPage() {
             key={cat.id}
             type="button"
             onClick={() => setSelectedCat(cat.id)}
-            className={`touch-target rounded-full px-4 text-xs font-bold whitespace-nowrap ${
-              selectedCat === cat.id ? 'bg-accent text-white' : 'bg-surface text-ink-muted'
+            className={`touch-target rounded-full border px-4 text-xs font-bold whitespace-nowrap transition ${
+              selectedCat === cat.id
+                ? 'border-accent bg-accent-soft text-accent'
+                : 'border-border bg-surface text-ink-muted'
             }`}
           >
             {cat.name}
@@ -232,12 +229,15 @@ export function QrMenuPage() {
         ))}
       </div>
 
-      {/* Mobile-First Item List */}
-      <div className="space-y-3">
+      {/* Mobile-First 3D-Tilt Floating Product Cards */}
+      <div className="space-y-3" style={{ perspective: 900 }}>
         {visibleItems.map((item) => (
-          <div
+          <motion.div
             key={item.id}
-            className={`rounded-2xl border border-white/10 bg-surface p-3.5 flex items-center gap-3.5 ${
+            whileHover={item.is_available ? { y: -2, rotateX: 1.5, rotateY: -1.5 } : undefined}
+            whileTap={item.is_available ? { scale: 0.985 } : undefined}
+            transition={{ type: 'spring', stiffness: 320, damping: 24 }}
+            className={`rounded-2xl border border-border bg-surface p-3.5 flex items-center gap-3.5 hover:border-accent/60 transition-colors ${
               !item.is_available ? 'opacity-45' : ''
             }`}
           >
@@ -245,19 +245,19 @@ export function QrMenuPage() {
               <img
                 src={item.image_url}
                 alt={item.name}
-                className="h-20 w-20 rounded-xl object-cover shrink-0"
+                className="h-20 w-20 rounded-xl object-cover shrink-0 border border-border"
               />
             )}
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-1.5">
                 <span
                   className={`h-3 w-3 rounded-sm border flex items-center justify-center shrink-0 ${
-                    item.is_veg ? 'border-emerald-400' : 'border-rose-500'
+                    item.is_veg ? 'border-success' : 'border-danger'
                   }`}
                 >
                   <span
                     className={`h-1.5 w-1.5 rounded-full ${
-                      item.is_veg ? 'bg-emerald-400' : 'bg-rose-500'
+                      item.is_veg ? 'bg-success' : 'bg-danger'
                     }`}
                   />
                 </span>
@@ -267,7 +267,7 @@ export function QrMenuPage() {
                 <p className="text-xs text-ink-muted line-clamp-2 mt-0.5">{item.description}</p>
               )}
               <div className="mt-2 flex items-center justify-between">
-                <span className="text-sm font-extrabold text-accent">
+                <span className="font-mono text-sm font-extrabold text-accent">
                   {tenant.currency_symbol}
                   {Number(item.base_price).toFixed(0)}
                 </span>
@@ -275,13 +275,13 @@ export function QrMenuPage() {
                   type="button"
                   disabled={!item.is_available}
                   onClick={() => handleAddTap(item)}
-                  className="touch-target rounded-xl bg-accent/15 border border-accent/40 px-4 py-2 text-xs font-bold text-accent hover:bg-accent hover:text-white disabled:opacity-40 transition"
+                  className="touch-target rounded-xl bg-accent-soft border border-accent/40 px-4 py-2 text-xs font-bold text-accent hover:bg-accent hover:text-white disabled:opacity-40 transition"
                 >
                   {item.is_available ? '+ Add' : 'Sold Out'}
                 </button>
               </div>
             </div>
-          </div>
+          </motion.div>
         ))}
       </div>
 
@@ -307,9 +307,9 @@ export function QrMenuPage() {
 
       {/* QR Checkout Sheet */}
       {cartOpen && (
-        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/75 backdrop-blur-sm">
+        <div className="fixed inset-0 z-50 flex items-end justify-center bg-ink/40 backdrop-blur-sm">
           <div className="glass-panel w-full max-w-lg rounded-t-3xl p-5 space-y-4 max-h-[88vh] overflow-y-auto">
-            <div className="flex items-center justify-between border-b border-white/10 pb-3">
+            <div className="flex items-center justify-between border-b border-border pb-3">
               <h3 className="text-base font-bold text-ink">Your Pickup Order</h3>
               <button
                 type="button"
@@ -365,12 +365,12 @@ export function QrMenuPage() {
                 value={whatsappPhone}
                 onChange={(e) => setWhatsappPhone(e.target.value)}
                 placeholder="+91 98XXX XXXXX"
-                className="w-full rounded-xl border border-white/10 bg-elevated px-3.5 py-2.5 text-sm text-ink"
+                className="w-full rounded-xl border border-border bg-elevated px-3.5 py-2.5 text-sm text-ink"
               />
             </div>
 
             {tenant.upi_vpa && (
-              <div className="flex items-center gap-4 rounded-2xl border border-white/10 bg-elevated/50 p-3">
+              <div className="flex items-center gap-4 rounded-2xl border border-border bg-elevated/50 p-3">
                 <div className="rounded-xl bg-white p-2">
                   <QRCodeSVG
                     value={`upi://pay?pa=${encodeURIComponent(tenant.upi_vpa)}&pn=${encodeURIComponent(
@@ -392,6 +392,10 @@ export function QrMenuPage() {
                   </div>
                 </div>
               </div>
+            )}
+
+            {orderError && (
+              <p className="text-xs font-semibold text-danger">{orderError}</p>
             )}
 
             <button

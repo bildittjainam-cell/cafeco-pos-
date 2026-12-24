@@ -3,7 +3,11 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { useAuthStore } from '@/features/auth/store/authStore';
 import { PinGate } from '@/features/auth/PinGate';
 import { TopNav } from '@/components/TopNav';
+import type { StaffRole } from '@/types/pos';
 
+const LandingPage = lazy(() =>
+  import('@/features/landing/LandingPage').then((m) => ({ default: m.LandingPage }))
+);
 const PosTerminal = lazy(() =>
   import('@/features/pos/PosTerminal').then((m) => ({ default: m.PosTerminal }))
 );
@@ -49,15 +53,26 @@ const OnboardingPage = lazy(() =>
 function PageLoader() {
   return (
     <div className="flex min-h-[60vh] items-center justify-center text-xs font-semibold text-ink-muted">
-      Loading CafeCo module...
+      Loading Cafyco module...
     </div>
   );
 }
 
-function StaffShell({ children }: { children: React.ReactNode }) {
+function StaffShell({
+  children,
+  allowedRoles,
+}: {
+  children: React.ReactNode;
+  allowedRoles?: StaffRole[];
+}) {
   const isPinLocked = useAuthStore((s) => s.isPinLocked);
-  if (isPinLocked) {
+  const activeStaff = useAuthStore((s) => s.activeStaff);
+  if (isPinLocked || !activeStaff) {
     return <PinGate />;
+  }
+  if (allowedRoles && !allowedRoles.includes(activeStaff.role)) {
+    const fallback = activeStaff.role === 'kitchen' ? '/kds' : '/pos';
+    return <Navigate to={fallback} replace />;
   }
   return (
     <div className="min-h-screen bg-canvas text-ink">
@@ -79,7 +94,23 @@ export default function App() {
   return (
     <BrowserRouter>
       <Routes>
-        {/* Public Customer QR Self-Ordering & Live Token TV Board */}
+        {/* Public SaaS Landing, Signup & Customer QR Self-Ordering */}
+        <Route
+          path="/"
+          element={
+            <Suspense fallback={<PageLoader />}>
+              <LandingPage />
+            </Suspense>
+          }
+        />
+        <Route
+          path="/signup"
+          element={
+            <Suspense fallback={<PageLoader />}>
+              <OnboardingPage />
+            </Suspense>
+          }
+        />
         <Route
           path="/menu/:tenantSlug"
           element={
@@ -105,17 +136,87 @@ export default function App() {
           }
         />
 
-        {/* Staff Terminal Routes (PIN Protected) */}
-        <Route path="/pos" element={<StaffShell><PosTerminal /></StaffShell>} />
-        <Route path="/tables" element={<StaffShell><FloorPlanPage /></StaffShell>} />
-        <Route path="/aggregators" element={<StaffShell><AggregatorQueuePage /></StaffShell>} />
-        <Route path="/kds" element={<StaffShell><KitchenDisplay /></StaffShell>} />
-        <Route path="/orders" element={<StaffShell><OrderHistoryPage /></StaffShell>} />
-        <Route path="/inventory" element={<StaffShell><InventoryPage /></StaffShell>} />
-        <Route path="/expenses" element={<StaffShell><ExpensesPage /></StaffShell>} />
-        <Route path="/loyalty" element={<StaffShell><LoyaltyPage /></StaffShell>} />
-        <Route path="/admin" element={<StaffShell><AdminDashboard /></StaffShell>} />
-        <Route path="/hardware" element={<StaffShell><HardwareSetupPage /></StaffShell>} />
+        {/* Staff Terminal Routes (PIN + Role Protected) */}
+        <Route
+          path="/pos"
+          element={
+            <StaffShell allowedRoles={['owner', 'admin', 'cashier']}>
+              <PosTerminal />
+            </StaffShell>
+          }
+        />
+        <Route
+          path="/tables"
+          element={
+            <StaffShell allowedRoles={['owner', 'admin', 'cashier']}>
+              <FloorPlanPage />
+            </StaffShell>
+          }
+        />
+        <Route
+          path="/aggregators"
+          element={
+            <StaffShell allowedRoles={['owner', 'admin', 'cashier']}>
+              <AggregatorQueuePage />
+            </StaffShell>
+          }
+        />
+        <Route
+          path="/kds"
+          element={
+            <StaffShell allowedRoles={['owner', 'admin', 'cashier', 'kitchen']}>
+              <KitchenDisplay />
+            </StaffShell>
+          }
+        />
+        <Route
+          path="/orders"
+          element={
+            <StaffShell allowedRoles={['owner', 'admin', 'cashier']}>
+              <OrderHistoryPage />
+            </StaffShell>
+          }
+        />
+        <Route
+          path="/inventory"
+          element={
+            <StaffShell allowedRoles={['owner', 'admin']}>
+              <InventoryPage />
+            </StaffShell>
+          }
+        />
+        <Route
+          path="/expenses"
+          element={
+            <StaffShell allowedRoles={['owner', 'admin']}>
+              <ExpensesPage />
+            </StaffShell>
+          }
+        />
+        <Route
+          path="/loyalty"
+          element={
+            <StaffShell allowedRoles={['owner', 'admin', 'cashier']}>
+              <LoyaltyPage />
+            </StaffShell>
+          }
+        />
+        <Route
+          path="/admin"
+          element={
+            <StaffShell allowedRoles={['owner', 'admin']}>
+              <AdminDashboard />
+            </StaffShell>
+          }
+        />
+        <Route
+          path="/hardware"
+          element={
+            <StaffShell allowedRoles={['owner', 'admin']}>
+              <HardwareSetupPage />
+            </StaffShell>
+          }
+        />
 
         <Route path="*" element={<RoleDefaultRedirect />} />
       </Routes>

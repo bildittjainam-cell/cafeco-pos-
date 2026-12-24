@@ -1,4 +1,4 @@
--- CafeCo Phase 3: Customer Loyalty (Brew Rewards) & Points Ledger
+-- Cafyco Phase 3: Customer Loyalty (Brew Rewards) & Points Ledger
 -- Version: 003_phase3_loyalty_settings
 
 create table if not exists public.customers (

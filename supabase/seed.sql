@@ -1,4 +1,4 @@
--- CafeCo Food Truck Demo Seed Data
+-- Cafyco Food Truck Demo Seed Data
 -- Run with: supabase db reset
 
 do $$
@@ -32,24 +32,24 @@ begin
   insert into public.tenants (id, name, slug, currency, currency_symbol, gst_number, tax_rate_percent, upi_vpa, address_note, qr_ordering_enabled)
   values (
     v_tenant_id,
-    'CafeCo Street Truck #01',
-    'cafeco-truck-01',
+    'Cafyco Street Truck #01',
+    'cafyco-truck-01',
     'INR',
     '₹',
     '29AABCC1234D1Z5',
     5.00,
-    'cafeco.truck@okaxis',
+    'cafyco.truck@okaxis',
     'Indiranagar 100ft Rd, Food Truck Bay 4',
     true
   )
   on conflict (id) do nothing;
 
-  -- 2. Seed Auth Users (password: cafeco123)
+  -- 2. Seed Auth Users (password: cafyco123)
   insert into auth.users (id, instance_id, aud, role, email, encrypted_password, email_confirmed_at, raw_app_meta_data, raw_user_meta_data, created_at, updated_at)
   values
-    (v_owner_id, '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'owner@cafeco.app', crypt('cafeco123', gen_salt('bf')), now(), '{"provider":"email","providers":["email"]}', '{"full_name":"Rohan Sharma"}', now(), now()),
-    (v_cashier_id, '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'cashier@cafeco.app', crypt('cafeco123', gen_salt('bf')), now(), '{"provider":"email","providers":["email"]}', '{"full_name":"Aarav Mehta"}', now(), now()),
-    (v_kitchen_id, '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'kitchen@cafeco.app', crypt('cafeco123', gen_salt('bf')), now(), '{"provider":"email","providers":["email"]}', '{"full_name":"Priya Kapoor"}', now(), now())
+    (v_owner_id, '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'owner@cafyco.app', crypt('cafyco123', gen_salt('bf')), now(), '{"provider":"email","providers":["email"]}', '{"full_name":"Rohan Sharma"}', now(), now()),
+    (v_cashier_id, '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'cashier@cafyco.app', crypt('cafyco123', gen_salt('bf')), now(), '{"provider":"email","providers":["email"]}', '{"full_name":"Aarav Mehta"}', now(), now()),
+    (v_kitchen_id, '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'kitchen@cafyco.app', crypt('cafyco123', gen_salt('bf')), now(), '{"provider":"email","providers":["email"]}', '{"full_name":"Priya Kapoor"}', now(), now())
   on conflict (id) do nothing;
 
   -- 3. Seed Profiles (PINs: 1111, 2222, 3333 hashed with sha256 hex for demo or bcrypt)

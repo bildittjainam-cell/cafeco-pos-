@@ -1,6 +1,6 @@
 import type { OfflineQueuedOrder } from '@/types/pos';
 
-const DB_NAME = 'cafeco_offline_db';
+const DB_NAME = 'cafyco_offline_db';
 const DB_VERSION = 1;
 const ORDERS_STORE = 'pending_orders';
 const META_STORE = 'meta';
@@ -59,12 +59,15 @@ export async function getNextLocalToken(tenantId: string): Promise<number> {
     const tx = db.transaction(META_STORE, 'readwrite');
     const store = tx.objectStore(META_STORE);
     const getReq = store.get(todayKey);
+    let nextToken = 101;
     getReq.onsuccess = () => {
       const current = (getReq.result?.value as number | undefined) ?? 100;
-      const next = current + 1;
-      store.put({ key: todayKey, value: next });
-      resolve(next);
+      nextToken = current + 1;
+      store.put({ key: todayKey, value: nextToken });
     };
     getReq.onerror = () => reject(getReq.error);
+    tx.oncomplete = () => resolve(nextToken);
+    tx.onerror = () => reject(tx.error);
+    tx.onabort = () => reject(tx.error ?? new Error('Transaction aborted'));
   });
 }

@@ -36,10 +36,10 @@ export function HardwareSetupPage() {
   };
 
   const statusBadge: Record<PrinterDevice['status'], string> = {
-    online: 'bg-emerald-500/15 text-emerald-400',
-    paired: 'bg-emerald-500/15 text-emerald-400',
-    paper_low: 'bg-amber-500/15 text-amber-400',
-    offline: 'bg-rose-500/15 text-rose-400',
+    online: 'bg-success/10 text-success',
+    paired: 'bg-success/10 text-success',
+    paper_low: 'bg-accent-soft text-accent',
+    offline: 'bg-danger/10 text-danger',
   };
 
   return (
@@ -66,7 +66,7 @@ export function HardwareSetupPage() {
       </div>
 
       {toast && (
-        <div className="flex items-center gap-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-xs font-semibold text-emerald-300">
+        <div className="flex items-center gap-2 rounded-xl border border-success/30 bg-success/10 px-4 py-3 text-xs font-semibold text-success">
           <CheckCircle2 className="h-4 w-4 shrink-0" />
           {toast}
         </div>
@@ -101,7 +101,7 @@ export function HardwareSetupPage() {
               </span>
             </div>
 
-            <div className="flex items-center justify-between rounded-xl border border-white/10 bg-elevated/70 px-3.5 py-2.5 text-xs">
+            <div className="flex items-center justify-between rounded-xl border border-border bg-elevated/70 px-3.5 py-2.5 text-xs">
               <span className="text-ink-muted flex items-center gap-1.5">
                 <Wifi className="h-3.5 w-3.5" />
                 {dev.role === 'drawer' ? 'Connection' : 'LAN IP Address'}
@@ -119,7 +119,7 @@ export function HardwareSetupPage() {
                       : `Sent test slip to ${dev.name} (${dev.connectionAddress})`
                   )
                 }
-                className="touch-target rounded-xl border border-white/15 bg-elevated text-xs font-bold text-ink hover:border-accent"
+                className="touch-target rounded-xl border border-border bg-elevated text-xs font-bold text-ink hover:border-accent"
               >
                 {dev.role === 'drawer'
                   ? 'Kick Cash Drawer'
@@ -132,7 +132,7 @@ export function HardwareSetupPage() {
                 <button
                   type="button"
                   onClick={() => toggleAutoCut(dev.id)}
-                  className="touch-target rounded-xl border border-white/10 bg-elevated/70 text-xs font-semibold text-ink-muted hover:text-ink"
+                  className="touch-target rounded-xl border border-border bg-elevated/70 text-xs font-semibold text-ink-muted hover:text-ink"
                 >
                   Auto-Cut: {dev.autoCut ? 'On' : 'Off'}
                 </button>
@@ -140,7 +140,7 @@ export function HardwareSetupPage() {
                 <button
                   type="button"
                   onClick={() => notify('Pine Labs Tap-to-Pay terminal ping OK (18ms)')}
-                  className="touch-target rounded-xl border border-white/10 bg-elevated/70 text-xs font-semibold text-ink-muted hover:text-ink"
+                  className="touch-target rounded-xl border border-border bg-elevated/70 text-xs font-semibold text-ink-muted hover:text-ink"
                 >
                   Ping Terminal
                 </button>
@@ -148,7 +148,7 @@ export function HardwareSetupPage() {
                 <button
                   type="button"
                   onClick={() => cycleCopies(dev.id)}
-                  className="touch-target rounded-xl border border-white/10 bg-elevated/70 text-xs font-semibold text-ink-muted hover:text-ink"
+                  className="touch-target rounded-xl border border-border bg-elevated/70 text-xs font-semibold text-ink-muted hover:text-ink"
                 >
                   Copies: {dev.copies}
                 </button>

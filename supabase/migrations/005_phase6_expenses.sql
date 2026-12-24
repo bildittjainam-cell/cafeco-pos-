@@ -1,4 +1,4 @@
--- CafeCo Phase 6: Petty Cash & Food Truck Expense Ledger
+-- Cafyco Phase 6: Petty Cash & Food Truck Expense Ledger
 -- Version: 005_phase6_expenses
 
 create table if not exists public.truck_expenses (

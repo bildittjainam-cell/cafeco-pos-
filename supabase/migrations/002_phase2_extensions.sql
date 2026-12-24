@@ -1,4 +1,4 @@
--- CafeCo Phase 2 Extensions: Dining Tables, Delivery Aggregators, Hardware Printers, and Order Refunds
+-- Cafyco Phase 2 Extensions: Dining Tables, Delivery Aggregators, Hardware Printers, and Order Refunds
 -- Version: 002_phase2_extensions
 
 -- 1. Extend orders for refunds

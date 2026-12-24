@@ -7,9 +7,12 @@ import {
   Plus,
   QrCode,
   Search,
+  ShoppingBag,
   ShoppingCart,
   SlidersHorizontal,
   Trash2,
+  Truck,
+  UtensilsCrossed,
 } from 'lucide-react';
 import { useTenant } from '@/hooks/useTenant';
 import { useCart } from '@/hooks/useCart';
@@ -54,6 +57,7 @@ export function PosTerminal() {
   const [quickMethod, setQuickMethod] = useState<PaymentMethod>('upi');
   const [checkoutOpen, setCheckoutOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const [completedOrder, setCompletedOrder] = useState<OrderWithItems | null>(null);
 
   const filteredItems = useMemo(() => {
@@ -97,6 +101,7 @@ export function PosTerminal() {
     customerPhone: string
   ) => {
     if (cartItems.length === 0) return;
+    setSubmitError(null);
     setIsSubmitting(true);
     try {
       const { order } = await submitOrder(
@@ -130,6 +135,9 @@ export function PosTerminal() {
       );
       setCompletedOrder(order);
       clearCart();
+    } catch (err) {
+      setSubmitError(err instanceof Error ? err.message : 'Unable to submit order');
+      setCheckoutOpen(false);
     } finally {
       setIsSubmitting(false);
     }
@@ -165,19 +173,26 @@ export function PosTerminal() {
         <section className={`${mobileTab === 'menu' ? 'block' : 'hidden lg:block'} space-y-4`}>
           {/* Controls Bar */}
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-1.5 rounded-xl bg-surface p-1 border border-white/10">
-              {(['takeaway', 'dine_in', 'delivery'] as const).map((type) => (
+            <div className="flex items-center gap-1.5 rounded-xl bg-surface p-1 border border-border">
+              {(
+                [
+                  { type: 'takeaway', label: 'Takeaway', icon: ShoppingBag },
+                  { type: 'dine_in', label: 'Dine-In', icon: UtensilsCrossed },
+                  { type: 'delivery', label: 'Delivery', icon: Truck },
+                ] as const
+              ).map(({ type, label, icon: Icon }) => (
                 <button
                   key={type}
                   type="button"
                   onClick={() => setOrderType(type)}
-                  className={`touch-target rounded-lg px-3.5 py-2 text-xs font-semibold capitalize transition ${
+                  className={`touch-target inline-flex items-center justify-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold transition ${
                     orderType === type
-                      ? 'bg-accent text-white shadow'
+                      ? 'bg-accent text-white shadow-sm'
                       : 'text-ink-muted hover:text-ink'
                   }`}
                 >
-                  {type.replace('_', '-')}
+                  <Icon className="h-3.5 w-3.5 shrink-0" />
+                  {label}
                 </button>
               ))}
             </div>
@@ -186,7 +201,7 @@ export function PosTerminal() {
               <select
                 value={tableLabel}
                 onChange={(e) => setTableLabel(e.target.value)}
-                className="touch-target rounded-xl border border-white/10 bg-surface px-3.5 text-xs font-semibold text-ink focus:border-accent focus:outline-none"
+                className="touch-target rounded-xl border border-border bg-surface px-3.5 text-xs font-semibold text-ink focus:border-accent focus:outline-none"
               >
                 {['Window', 'Patio T-01', 'Patio T-02', 'Patio T-03', 'Patio T-04'].map((t) => (
                   <option key={t} value={t}>
@@ -203,7 +218,7 @@ export function PosTerminal() {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search burgers, coffee, SKU..."
-                className="touch-target w-full rounded-xl border border-white/10 bg-surface pl-10 pr-4 text-xs text-ink placeholder:text-ink-muted focus:border-accent focus:outline-none"
+                className="touch-target w-full rounded-xl border border-border bg-surface pl-10 pr-4 text-xs text-ink placeholder:text-ink-muted focus:border-accent focus:outline-none"
               />
             </div>
           </div>
@@ -213,10 +228,10 @@ export function PosTerminal() {
             <button
               type="button"
               onClick={() => setSelectedCategory('all')}
-              className={`touch-target rounded-full px-5 text-xs font-bold whitespace-nowrap transition ${
+              className={`touch-target rounded-full border px-5 text-xs font-bold whitespace-nowrap transition ${
                 selectedCategory === 'all'
-                  ? 'bg-accent text-white shadow-lg shadow-accent/25'
-                  : 'border border-white/10 bg-surface text-ink-muted hover:text-ink'
+                  ? 'border-accent bg-accent-soft text-accent'
+                  : 'border-border bg-surface text-ink-muted hover:text-ink'
               }`}
             >
               All Items
@@ -226,10 +241,10 @@ export function PosTerminal() {
                 key={cat.id}
                 type="button"
                 onClick={() => setSelectedCategory(cat.id)}
-                className={`touch-target rounded-full px-5 text-xs font-bold whitespace-nowrap transition ${
+                className={`touch-target rounded-full border px-5 text-xs font-bold whitespace-nowrap transition ${
                   selectedCategory === cat.id
-                    ? 'bg-accent text-white shadow-lg shadow-accent/25'
-                    : 'border border-white/10 bg-surface text-ink-muted hover:text-ink'
+                    ? 'border-accent bg-accent-soft text-accent'
+                    : 'border-border bg-surface text-ink-muted hover:text-ink'
                 }`}
               >
                 {cat.name}
@@ -246,9 +261,9 @@ export function PosTerminal() {
                 role="button"
                 tabIndex={0}
                 onKeyDown={(e) => e.key === 'Enter' && handleItemTap(item)}
-                className={`group relative flex flex-col overflow-hidden rounded-2xl border border-white/10 bg-surface text-left transition-all ${
+                className={`group relative flex flex-col overflow-hidden rounded-2xl border border-border bg-surface text-left transition-all ${
                   item.is_available
-                    ? 'cursor-pointer hover:border-accent/60 hover:-translate-y-0.5 active:scale-[0.98]'
+                    ? 'cursor-pointer hover:border-accent/60 active:scale-[0.97]'
                     : 'opacity-45 cursor-not-allowed'
                 }`}
               >
@@ -268,13 +283,13 @@ export function PosTerminal() {
 
                   {/* Veg / Non-Veg Dot */}
                   <span
-                    className={`absolute left-2.5 top-2.5 flex h-5 w-5 items-center justify-center rounded-md bg-black/70 backdrop-blur border ${
-                      item.is_veg ? 'border-emerald-400' : 'border-rose-500'
+                    className={`absolute left-2.5 top-2.5 flex h-5 w-5 items-center justify-center rounded-md bg-surface/95 border ${
+                      item.is_veg ? 'border-success' : 'border-danger'
                     }`}
                   >
                     <span
                       className={`h-2 w-2 rounded-full ${
-                        item.is_veg ? 'bg-emerald-400' : 'bg-rose-500'
+                        item.is_veg ? 'bg-success' : 'bg-danger'
                       }`}
                     />
                   </span>
@@ -288,7 +303,7 @@ export function PosTerminal() {
                         if (item.is_available) setModifierItem(item);
                       }}
                       title="Customize modifiers"
-                      className="absolute right-2.5 top-2.5 flex h-8 w-8 items-center justify-center rounded-lg bg-black/70 text-ink backdrop-blur hover:bg-accent hover:text-white transition"
+                      className="absolute right-2.5 top-2.5 flex h-8 w-8 items-center justify-center rounded-lg bg-ink/40 text-ink backdrop-blur hover:bg-accent hover:text-white transition"
                     >
                       <SlidersHorizontal className="h-3.5 w-3.5" />
                     </button>
@@ -328,7 +343,7 @@ export function PosTerminal() {
             mobileTab === 'cart' ? 'block' : 'hidden lg:block'
           } glass-panel sticky top-20 rounded-2xl p-4 flex flex-col max-h-[calc(100vh-6.5rem)]`}
         >
-          <div className="flex items-center justify-between border-b border-white/10 pb-3">
+          <div className="flex items-center justify-between border-b border-border pb-3">
             <div>
               <h2 className="text-base font-bold text-ink">Active Bill</h2>
               <p className="text-xs text-ink-muted capitalize">
@@ -345,7 +360,7 @@ export function PosTerminal() {
                   type="button"
                   onClick={clearCart}
                   title="Clear cart"
-                  className="flex h-9 w-9 items-center justify-center rounded-lg bg-elevated text-ink-muted hover:text-rose-400 transition"
+                  className="flex h-9 w-9 items-center justify-center rounded-lg bg-elevated text-ink-muted hover:text-danger transition"
                 >
                   <Trash2 className="h-4 w-4" />
                 </button>
@@ -364,7 +379,7 @@ export function PosTerminal() {
               cartItems.map((ci) => (
                 <div
                   key={ci.cartItemId}
-                  className="rounded-xl border border-white/10 bg-elevated/60 p-3 flex items-center justify-between gap-2"
+                  className="rounded-xl border border-border bg-elevated/60 p-3 flex items-center justify-between gap-2"
                 >
                   <div className="min-w-0 flex-1">
                     <div className="text-xs font-bold text-ink truncate">{ci.menuItem.name}</div>
@@ -374,7 +389,7 @@ export function PosTerminal() {
                       </div>
                     )}
                     {ci.kitchenNotes && (
-                      <div className="text-[11px] italic text-amber-400 truncate">
+                      <div className="text-[11px] italic text-accent truncate">
                         “{ci.kitchenNotes}”
                       </div>
                     )}
@@ -384,7 +399,7 @@ export function PosTerminal() {
                     </div>
                   </div>
 
-                  <div className="flex items-center rounded-lg border border-white/10 bg-surface">
+                  <div className="flex items-center rounded-lg border border-border bg-surface">
                     <button
                       type="button"
                       onClick={() => updateQuantity(ci.cartItemId, -1)}
@@ -407,14 +422,14 @@ export function PosTerminal() {
           </div>
 
           {/* Notes + Promo Code */}
-          <div className="border-t border-white/10 pt-3 space-y-2.5">
+          <div className="border-t border-border pt-3 space-y-2.5">
             <div className="grid grid-cols-2 gap-2">
               <input
                 type="text"
                 value={orderNotes}
                 onChange={(e) => setOrderNotes(e.target.value)}
                 placeholder="Order note..."
-                className="rounded-xl border border-white/10 bg-elevated px-3 py-2 text-xs text-ink placeholder:text-ink-muted focus:border-accent focus:outline-none"
+                className="rounded-xl border border-border bg-elevated px-3 py-2 text-xs text-ink placeholder:text-ink-muted focus:border-accent focus:outline-none"
               />
               <div className="flex gap-1">
                 <input
@@ -422,7 +437,7 @@ export function PosTerminal() {
                   value={promoCodeInput}
                   onChange={(e) => setPromoCodeInput(e.target.value.toUpperCase())}
                   placeholder="Promo (TRUCK10)"
-                  className="w-full min-w-0 rounded-xl border border-white/10 bg-elevated px-2.5 py-2 text-xs font-mono text-ink placeholder:text-ink-muted focus:border-accent focus:outline-none"
+                  className="w-full min-w-0 rounded-xl border border-border bg-elevated px-2.5 py-2 text-xs font-mono text-ink placeholder:text-ink-muted focus:border-accent focus:outline-none"
                 />
                 <button
                   type="button"
@@ -435,14 +450,19 @@ export function PosTerminal() {
                       setPromoFeedback(`Applied -${tenant.currency_symbol}${res.discount}`);
                     }
                   }}
-                  className="rounded-xl bg-elevated border border-white/15 px-2.5 text-[11px] font-bold text-accent hover:border-accent"
+                  className="rounded-xl bg-elevated border border-border px-2.5 text-[11px] font-bold text-accent hover:border-accent"
                 >
                   Apply
                 </button>
               </div>
             </div>
             {promoFeedback && (
-              <div className="text-[11px] font-semibold text-amber-400">{promoFeedback}</div>
+              <div className="text-[11px] font-semibold text-accent">{promoFeedback}</div>
+            )}
+            {submitError && (
+              <div className="rounded-lg border border-danger/40 bg-danger/10 px-3 py-2 text-[11px] font-semibold text-rose-300">
+                {submitError}
+              </div>
             )}
 
             {/* Totals */}
@@ -455,7 +475,7 @@ export function PosTerminal() {
                 </span>
               </div>
               {discount > 0 && (
-                <div className="flex justify-between text-emerald-400">
+                <div className="flex justify-between text-success">
                   <span>Discount</span>
                   <span>
                     -{tenant.currency_symbol}
@@ -470,7 +490,7 @@ export function PosTerminal() {
                   {taxAmount.toFixed(2)}
                 </span>
               </div>
-              <div className="flex justify-between border-t border-white/10 pt-2 text-base font-black text-ink">
+              <div className="flex justify-between border-t border-border pt-2 text-base font-black text-ink">
                 <span>Grand Total</span>
                 <span>
                   {tenant.currency_symbol}
@@ -495,7 +515,7 @@ export function PosTerminal() {
                   className={`touch-target flex items-center justify-center gap-1.5 rounded-xl border text-xs font-semibold transition ${
                     quickMethod === id
                       ? 'border-accent bg-accent/15 text-accent'
-                      : 'border-white/10 bg-elevated text-ink-muted hover:text-ink'
+                      : 'border-border bg-elevated text-ink-muted hover:text-ink'
                   }`}
                 >
                   <Icon className="h-4 w-4" />
@@ -509,7 +529,7 @@ export function PosTerminal() {
                 type="button"
                 disabled={cartItems.length === 0}
                 onClick={holdCurrentBill}
-                className="touch-target flex items-center justify-center gap-1.5 rounded-xl border border-white/15 bg-elevated text-xs font-bold text-ink hover:border-accent disabled:opacity-40 transition"
+                className="touch-target flex items-center justify-center gap-1.5 rounded-xl border border-border bg-elevated text-xs font-bold text-ink hover:border-accent disabled:opacity-40 transition"
               >
                 <PauseCircle className="h-4 w-4" />
                 Hold Bill
@@ -529,8 +549,8 @@ export function PosTerminal() {
             </div>
 
             {heldBills.length > 0 && (
-              <div className="pt-2 border-t border-white/10 space-y-1.5">
-                <div className="text-[11px] font-semibold text-amber-400">
+              <div className="pt-2 border-t border-border space-y-1.5">
+                <div className="text-[11px] font-semibold text-accent">
                   Parked Bills ({heldBills.length}) — Tap to recall
                 </div>
                 <div className="flex flex-wrap gap-1.5">
@@ -539,7 +559,7 @@ export function PosTerminal() {
                       key={h.id}
                       type="button"
                       onClick={() => recallHeldBill(h.id)}
-                      className="rounded-lg border border-amber-500/40 bg-amber-500/10 px-2.5 py-1 text-[11px] font-bold text-amber-300 hover:bg-amber-500/20"
+                      className="rounded-lg border border-amber-500/40 bg-accent-soft px-2.5 py-1 text-[11px] font-bold text-amber-300 hover:bg-amber-500/20"
                     >
                       {h.label}
                     </button>

@@ -4,7 +4,7 @@ import { DEMO_MENU_ITEMS } from '@/lib/demoData';
 import { hashPinSha256 } from '@/lib/crypto';
 import { usePromoStore } from '@/features/admin/promoStore';
 
-describe('CafeCo Core POS Logic', () => {
+describe('Cafyco Core POS Logic', () => {
   beforeEach(() => {
     useCart.getState().clearCart();
   });

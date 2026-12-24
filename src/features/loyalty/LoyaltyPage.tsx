@@ -68,7 +68,7 @@ export function LoyaltyPage() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search phone or customer name..."
-            className="touch-target w-full rounded-xl border border-white/10 bg-elevated pl-10 pr-4 text-xs text-ink placeholder:text-ink-muted focus:border-accent focus:outline-none"
+            className="touch-target w-full rounded-xl border border-border bg-elevated pl-10 pr-4 text-xs text-ink placeholder:text-ink-muted focus:border-accent focus:outline-none"
           />
         </div>
       </div>
@@ -99,7 +99,7 @@ export function LoyaltyPage() {
                 <button
                   type="button"
                   onClick={() => adjustPoints(cust.id, 25)}
-                  className="touch-target rounded-xl border border-white/10 bg-elevated px-3 text-xs font-bold text-emerald-400 hover:border-emerald-400"
+                  className="touch-target rounded-xl border border-border bg-elevated px-3 text-xs font-bold text-success hover:border-success"
                 >
                   +25 pts
                 </button>
@@ -134,7 +134,7 @@ export function LoyaltyPage() {
               value={newPhone}
               onChange={(e) => setNewPhone(e.target.value)}
               placeholder="+91 98XXX XXXXX"
-              className="w-full rounded-xl border border-white/10 bg-elevated px-3.5 py-2.5 text-sm text-ink focus:border-accent focus:outline-none"
+              className="w-full rounded-xl border border-border bg-elevated px-3.5 py-2.5 text-sm text-ink focus:border-accent focus:outline-none"
             />
           </div>
           <div>
@@ -144,7 +144,7 @@ export function LoyaltyPage() {
               value={newName}
               onChange={(e) => setNewName(e.target.value)}
               placeholder="e.g., Siddharth K."
-              className="w-full rounded-xl border border-white/10 bg-elevated px-3.5 py-2.5 text-sm text-ink focus:border-accent focus:outline-none"
+              className="w-full rounded-xl border border-border bg-elevated px-3.5 py-2.5 text-sm text-ink focus:border-accent focus:outline-none"
             />
           </div>
           <button

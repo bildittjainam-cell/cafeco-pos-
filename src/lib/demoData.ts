@@ -9,14 +9,14 @@ import type {
 
 export const DEMO_TENANT: Tenant = {
   id: '11111111-1111-1111-1111-111111111111',
-  name: 'CafeCo Street Truck #01',
-  slug: 'cafeco-truck-01',
+  name: 'Cafyco Street Truck #01',
+  slug: 'cafyco-truck-01',
   logo_url: null,
   currency: 'INR',
   currency_symbol: '₹',
   gst_number: '29AABCC1234D1Z5',
   tax_rate_percent: 5,
-  upi_vpa: 'cafeco.truck@okaxis',
+  upi_vpa: 'cafyco.truck@okaxis',
   address_note: 'Indiranagar 100ft Rd, Food Truck Bay 4',
   qr_ordering_enabled: true,
   created_at: new Date().toISOString(),

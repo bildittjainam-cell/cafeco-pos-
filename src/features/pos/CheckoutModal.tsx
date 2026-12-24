@@ -43,12 +43,12 @@ export function CheckoutModal({
 
   if (completedOrder) {
     return (
-      <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+      <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 backdrop-blur-sm p-4">
         <div className="glass-panel w-full max-w-md rounded-3xl p-6 text-center">
-          <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-emerald-500/20 text-emerald-400">
+          <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-success/15 text-success">
             <CheckCircle2 className="h-9 w-9" />
           </div>
-          <p className="text-xs font-semibold uppercase tracking-widest text-emerald-400">
+          <p className="text-xs font-semibold uppercase tracking-widest text-success">
             Payment Settled • Sent to Kitchen
           </p>
           <h3 className="mt-1 text-4xl font-black tracking-tight text-ink">
@@ -63,7 +63,7 @@ export function CheckoutModal({
             <button
               type="button"
               onClick={triggerThermalPrint}
-              className="touch-target flex items-center justify-center gap-2 rounded-xl border border-white/15 bg-elevated px-4 py-3 text-xs font-semibold text-ink hover:border-accent"
+              className="touch-target flex items-center justify-center gap-2 rounded-xl border border-border bg-elevated px-4 py-3 text-xs font-semibold text-ink hover:border-accent"
             >
               <Printer className="h-4 w-4" />
               Print 80mm Receipt
@@ -71,7 +71,7 @@ export function CheckoutModal({
             <button
               type="button"
               onClick={() => void printViaWebSerial(completedOrder, tenant)}
-              className="touch-target flex items-center justify-center gap-2 rounded-xl border border-white/15 bg-elevated px-4 py-3 text-xs font-semibold text-ink hover:border-accent"
+              className="touch-target flex items-center justify-center gap-2 rounded-xl border border-border bg-elevated px-4 py-3 text-xs font-semibold text-ink hover:border-accent"
             >
               <Usb className="h-4 w-4" />
               ESC/POS USB
@@ -84,7 +84,7 @@ export function CheckoutModal({
             )}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="touch-target mt-3 flex w-full items-center justify-center gap-2 rounded-xl border border-emerald-500/30 bg-emerald-500/15 py-3 text-xs font-bold text-emerald-400 hover:bg-emerald-500/25 transition"
+            className="touch-target mt-3 flex w-full items-center justify-center gap-2 rounded-xl border border-success/30 bg-success/10 py-3 text-xs font-bold text-success hover:bg-emerald-500/25 transition"
           >
             <MessageCircle className="h-4 w-4" />
             Send WhatsApp Receipt
@@ -103,9 +103,9 @@ export function CheckoutModal({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 backdrop-blur-sm p-4">
       <div className="glass-panel w-full max-w-lg rounded-3xl overflow-hidden">
-        <div className="flex items-center justify-between border-b border-white/10 p-5">
+        <div className="flex items-center justify-between border-b border-border p-5">
           <div>
             <h3 className="text-lg font-bold text-ink">Settle Bill</h3>
             <p className="text-xs text-ink-muted">
@@ -143,7 +143,7 @@ export function CheckoutModal({
                 className={`touch-target flex flex-col items-center justify-center gap-1 rounded-xl border py-2.5 text-xs font-semibold transition ${
                   method === id
                     ? 'border-accent bg-accent/15 text-accent'
-                    : 'border-white/10 bg-elevated/60 text-ink-muted hover:text-ink'
+                    : 'border-border bg-elevated/60 text-ink-muted hover:text-ink'
                 }`}
               >
                 <Icon className="h-4 w-4" />
@@ -154,8 +154,8 @@ export function CheckoutModal({
 
           {/* UPI Dynamic QR */}
           {method === 'upi' && (
-            <div className="flex flex-col items-center rounded-2xl border border-white/10 bg-elevated/50 p-5 text-center">
-              <span className="rounded-full bg-emerald-500/15 px-3 py-1 text-[11px] font-semibold text-emerald-400">
+            <div className="flex flex-col items-center rounded-2xl border border-border bg-elevated/50 p-5 text-center">
+              <span className="rounded-full bg-success/10 px-3 py-1 text-[11px] font-semibold text-success">
                 Instant UPI Checkout • Amount Locked
               </span>
               <h4 className="mt-2 text-2xl font-black text-ink">
@@ -179,7 +179,7 @@ export function CheckoutModal({
 
           {/* Cash Change Calculator */}
           {method === 'cash' && (
-            <div className="rounded-2xl border border-white/10 bg-elevated/50 p-4 space-y-4">
+            <div className="rounded-2xl border border-border bg-elevated/50 p-4 space-y-4">
               <div>
                 <label className="block text-xs font-semibold text-ink-muted mb-2">
                   Cash Tendered ({tenant.currency_symbol})
@@ -188,7 +188,7 @@ export function CheckoutModal({
                   type="number"
                   value={cashTendered}
                   onChange={(e) => setCashTendered(Number(e.target.value))}
-                  className="w-full rounded-xl border border-white/15 bg-surface px-4 py-3 text-xl font-bold text-ink focus:border-accent focus:outline-none"
+                  className="w-full rounded-xl border border-border bg-surface px-4 py-3 text-xl font-bold text-ink focus:border-accent focus:outline-none"
                 />
               </div>
               <div className="grid grid-cols-4 gap-2">
@@ -202,15 +202,15 @@ export function CheckoutModal({
                     key={preset.label}
                     type="button"
                     onClick={() => setCashTendered(preset.val)}
-                    className="touch-target rounded-xl border border-white/10 bg-surface text-xs font-semibold text-ink hover:border-accent"
+                    className="touch-target rounded-xl border border-border bg-surface text-xs font-semibold text-ink hover:border-accent"
                   >
                     {preset.label}
                   </button>
                 ))}
               </div>
-              <div className="flex items-center justify-between rounded-xl bg-emerald-500/10 border border-emerald-500/25 px-4 py-3">
-                <span className="text-xs font-semibold text-emerald-300">Return Change</span>
-                <span className="text-xl font-black text-emerald-400">
+              <div className="flex items-center justify-between rounded-xl bg-success/10 border border-emerald-500/25 px-4 py-3">
+                <span className="text-xs font-semibold text-success">Return Change</span>
+                <span className="text-xl font-black text-success">
                   {tenant.currency_symbol}
                   {cashChange.toFixed(2)}
                 </span>
@@ -220,7 +220,7 @@ export function CheckoutModal({
 
           {/* Card */}
           {method === 'card' && (
-            <div className="rounded-2xl border border-white/10 bg-elevated/50 p-5 text-center">
+            <div className="rounded-2xl border border-border bg-elevated/50 p-5 text-center">
               <CreditCard className="mx-auto h-10 w-10 text-accent mb-2" />
               <p className="text-sm font-semibold text-ink">
                 Tap or Insert Card on Terminal ({tenant.currency_symbol}
@@ -234,7 +234,7 @@ export function CheckoutModal({
 
           {/* Split Payment */}
           {method === 'split' && (
-            <div className="rounded-2xl border border-white/10 bg-elevated/50 p-4 grid grid-cols-2 gap-3">
+            <div className="rounded-2xl border border-border bg-elevated/50 p-4 grid grid-cols-2 gap-3">
               <div>
                 <label className="block text-xs text-ink-muted mb-1">Cash ({tenant.currency_symbol})</label>
                 <input
@@ -245,7 +245,7 @@ export function CheckoutModal({
                     setSplitCash(c);
                     setSplitUpi(Math.max(0, Number((totalAmount - c).toFixed(2))));
                   }}
-                  className="w-full rounded-xl border border-white/15 bg-surface px-3 py-2.5 text-sm font-bold text-ink"
+                  className="w-full rounded-xl border border-border bg-surface px-3 py-2.5 text-sm font-bold text-ink"
                 />
               </div>
               <div>
@@ -254,7 +254,7 @@ export function CheckoutModal({
                   type="number"
                   value={splitUpi}
                   onChange={(e) => setSplitUpi(Math.max(0, Number(e.target.value)))}
-                  className="w-full rounded-xl border border-white/15 bg-surface px-3 py-2.5 text-sm font-bold text-ink"
+                  className="w-full rounded-xl border border-border bg-surface px-3 py-2.5 text-sm font-bold text-ink"
                 />
               </div>
             </div>
@@ -270,12 +270,12 @@ export function CheckoutModal({
               value={customerPhone}
               onChange={(e) => setCustomerPhone(e.target.value)}
               placeholder="+91 98XXX XXXXX"
-              className="w-full rounded-xl border border-white/10 bg-elevated px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-muted focus:border-accent focus:outline-none"
+              className="w-full rounded-xl border border-border bg-elevated px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-muted focus:border-accent focus:outline-none"
             />
           </div>
         </div>
 
-        <div className="border-t border-white/10 p-5">
+        <div className="border-t border-border p-5">
           <button
             type="button"
             disabled={isSubmitting}

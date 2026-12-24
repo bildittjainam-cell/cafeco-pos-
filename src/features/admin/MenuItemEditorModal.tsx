@@ -50,9 +50,9 @@ export function MenuItemEditorModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 backdrop-blur-sm p-4">
       <div className="glass-panel w-full max-w-2xl rounded-3xl overflow-hidden max-h-[92vh] flex flex-col">
-        <div className="flex items-center justify-between border-b border-white/10 p-5">
+        <div className="flex items-center justify-between border-b border-border p-5">
           <div>
             <h3 className="text-lg font-bold text-ink">Edit Menu Item</h3>
             <p className="text-xs text-ink-muted">Syncs to POS, KDS &amp; QR Menu</p>
@@ -79,7 +79,7 @@ export function MenuItemEditorModal({
         <div className="flex-1 overflow-y-auto p-5 grid grid-cols-1 md:grid-cols-[220px_1fr] gap-5">
           {/* Left: Photo & Veg/Non-Veg */}
           <div className="space-y-4">
-            <div className="overflow-hidden rounded-2xl border border-white/10 bg-elevated">
+            <div className="overflow-hidden rounded-2xl border border-border bg-elevated">
               {imageUrl ? (
                 <img src={imageUrl} alt={name} className="h-40 w-full object-cover" />
               ) : (
@@ -93,7 +93,7 @@ export function MenuItemEditorModal({
                   value={imageUrl}
                   onChange={(e) => setImageUrl(e.target.value)}
                   placeholder="Photo URL..."
-                  className="w-full rounded-lg border border-white/10 bg-surface px-2.5 py-1.5 text-[11px] text-ink focus:border-accent focus:outline-none"
+                  className="w-full rounded-lg border border-border bg-surface px-2.5 py-1.5 text-[11px] text-ink focus:border-accent focus:outline-none"
                 />
               </div>
             </div>
@@ -106,8 +106,8 @@ export function MenuItemEditorModal({
                   onClick={() => setIsVeg(true)}
                   className={`touch-target rounded-xl border text-xs font-bold transition ${
                     isVeg
-                      ? 'border-emerald-400 bg-emerald-500/15 text-emerald-400'
-                      : 'border-white/10 bg-elevated text-ink-muted'
+                      ? 'border-success bg-success/10 text-success'
+                      : 'border-border bg-elevated text-ink-muted'
                   }`}
                 >
                   ● Veg
@@ -117,8 +117,8 @@ export function MenuItemEditorModal({
                   onClick={() => setIsVeg(false)}
                   className={`touch-target rounded-xl border text-xs font-bold transition ${
                     !isVeg
-                      ? 'border-rose-500 bg-rose-500/15 text-rose-400'
-                      : 'border-white/10 bg-elevated text-ink-muted'
+                      ? 'border-danger bg-danger/10 text-danger'
+                      : 'border-border bg-elevated text-ink-muted'
                   }`}
                 >
                   ● Non-Veg
@@ -136,7 +136,7 @@ export function MenuItemEditorModal({
                   type="text"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  className="w-full rounded-xl border border-white/10 bg-elevated px-3 py-2.5 text-sm font-semibold text-ink focus:border-accent focus:outline-none"
+                  className="w-full rounded-xl border border-border bg-elevated px-3 py-2.5 text-sm font-semibold text-ink focus:border-accent focus:outline-none"
                 />
               </div>
               <div>
@@ -144,7 +144,7 @@ export function MenuItemEditorModal({
                 <select
                   value={categoryId}
                   onChange={(e) => setCategoryId(e.target.value)}
-                  className="w-full rounded-xl border border-white/10 bg-elevated px-3 py-2.5 text-sm font-semibold text-ink focus:border-accent focus:outline-none"
+                  className="w-full rounded-xl border border-border bg-elevated px-3 py-2.5 text-sm font-semibold text-ink focus:border-accent focus:outline-none"
                 >
                   {categories.map((c) => (
                     <option key={c.id} value={c.id}>
@@ -161,7 +161,7 @@ export function MenuItemEditorModal({
                   type="number"
                   value={basePrice}
                   onChange={(e) => setBasePrice(Number(e.target.value))}
-                  className="w-full rounded-xl border border-white/10 bg-elevated px-3 py-2.5 text-sm font-bold text-ink focus:border-accent focus:outline-none"
+                  className="w-full rounded-xl border border-border bg-elevated px-3 py-2.5 text-sm font-bold text-ink focus:border-accent focus:outline-none"
                 />
               </div>
             </div>
@@ -179,7 +179,7 @@ export function MenuItemEditorModal({
                     className={`touch-target rounded-xl border px-2 text-xs font-bold transition ${
                       kdsStation === station
                         ? 'border-accent bg-accent/15 text-accent'
-                        : 'border-white/10 bg-elevated text-ink-muted'
+                        : 'border-border bg-elevated text-ink-muted'
                     }`}
                   >
                     {station}
@@ -204,13 +204,13 @@ export function MenuItemEditorModal({
                         className={`touch-target flex items-center justify-between rounded-xl border px-3 text-xs font-semibold ${
                           active
                             ? 'border-accent bg-accent/10 text-ink'
-                            : 'border-white/10 bg-elevated text-ink-muted'
+                            : 'border-border bg-elevated text-ink-muted'
                         }`}
                       >
                         <span>{grp.name}</span>
                         <span
                           className={`flex h-5 w-5 items-center justify-center rounded-full ${
-                            active ? 'bg-accent text-white' : 'border border-white/25'
+                            active ? 'bg-accent text-white' : 'border border-ink/25'
                           }`}
                         >
                           {active && <Check className="h-3 w-3" />}

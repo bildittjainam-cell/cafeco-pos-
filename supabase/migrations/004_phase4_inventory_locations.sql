@@ -1,4 +1,4 @@
--- CafeCo Phase 4: Raw Material Inventory & Multi-Truck Locations
+-- Cafyco Phase 4: Raw Material Inventory & Multi-Truck Locations
 -- Version: 004_phase4_inventory_locations
 
 create table if not exists public.inventory_items (

@@ -34,7 +34,7 @@ export function FloorPlanPage() {
 
   const statusStyles: Record<TableStatus, { card: string; badge: string; label: string }> = {
     available: {
-      card: 'border-white/10 bg-surface hover:border-white/25',
+      card: 'border-border bg-surface hover:border-ink/25',
       badge: 'bg-elevated text-ink-muted',
       label: 'Available',
     },
@@ -44,7 +44,7 @@ export function FloorPlanPage() {
       label: 'Occupied',
     },
     bill_requested: {
-      card: 'border-amber-500/70 bg-amber-500/10',
+      card: 'border-amber-500/70 bg-accent-soft',
       badge: 'bg-amber-500 text-black',
       label: 'Bill',
     },
@@ -107,7 +107,7 @@ export function FloorPlanPage() {
           <span className="flex items-center gap-1.5 text-accent">
             <span className="h-2.5 w-2.5 rounded-full bg-accent" /> Occupied
           </span>
-          <span className="flex items-center gap-1.5 text-amber-400">
+          <span className="flex items-center gap-1.5 text-accent">
             <span className="h-2.5 w-2.5 rounded-full bg-amber-400" /> Bill Requested
           </span>
           <span className="flex items-center gap-1.5 text-sky-400">
@@ -173,7 +173,7 @@ export function FloorPlanPage() {
 
         {/* Right: Active Table Inspector */}
         <aside className="glass-panel rounded-2xl p-5 space-y-4">
-          <div className="flex items-start justify-between border-b border-white/10 pb-3">
+          <div className="flex items-start justify-between border-b border-border pb-3">
             <div>
               <h3 className="text-lg font-bold text-ink">Table {selectedTable.code}</h3>
               <p className="text-xs text-ink-muted">
@@ -193,7 +193,7 @@ export function FloorPlanPage() {
               {selectedTable.activeOrder.order_items.map((item) => (
                 <div
                   key={item.id}
-                  className="flex items-center justify-between rounded-xl border border-white/10 bg-elevated/60 p-3 text-xs"
+                  className="flex items-center justify-between rounded-xl border border-border bg-elevated/60 p-3 text-xs"
                 >
                   <div>
                     <div className="font-bold text-ink">
@@ -211,13 +211,13 @@ export function FloorPlanPage() {
               ))}
             </div>
           ) : (
-            <div className="rounded-xl border border-dashed border-white/15 p-6 text-center text-xs text-ink-muted">
+            <div className="rounded-xl border border-dashed border-border p-6 text-center text-xs text-ink-muted">
               No active bill on {selectedTable.code}. Tap below to start an order.
             </div>
           )}
 
           {selectedTable.activeOrder && (
-            <div className="flex items-center justify-between border-t border-white/10 pt-3">
+            <div className="flex items-center justify-between border-t border-border pt-3">
               <span className="text-xs text-ink-muted">Live Bill Total (incl. GST)</span>
               <span className="text-xl font-black text-ink">
                 {tenant.currency_symbol}
@@ -230,7 +230,7 @@ export function FloorPlanPage() {
             <button
               type="button"
               onClick={() => setShowQrModal(true)}
-              className="touch-target flex items-center justify-center gap-1.5 rounded-xl border border-white/15 bg-elevated text-xs font-semibold text-ink hover:border-accent"
+              className="touch-target flex items-center justify-center gap-1.5 rounded-xl border border-border bg-elevated text-xs font-semibold text-ink hover:border-accent"
             >
               <QrCode className="h-4 w-4" />
               Table QR
@@ -239,7 +239,7 @@ export function FloorPlanPage() {
               type="button"
               disabled={!selectedTable.activeOrder}
               onClick={triggerThermalPrint}
-              className="touch-target flex items-center justify-center gap-1.5 rounded-xl border border-white/15 bg-elevated text-xs font-semibold text-ink hover:border-accent disabled:opacity-40"
+              className="touch-target flex items-center justify-center gap-1.5 rounded-xl border border-border bg-elevated text-xs font-semibold text-ink hover:border-accent disabled:opacity-40"
             >
               <Printer className="h-4 w-4" />
               Print Bill
@@ -269,7 +269,7 @@ export function FloorPlanPage() {
 
       {showQrModal && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 backdrop-blur-sm p-4"
           onClick={() => setShowQrModal(false)}
         >
           <div

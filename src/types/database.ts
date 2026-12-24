@@ -166,6 +166,8 @@ export interface Database {
           total_amount: number;
           payment_method: PaymentMethod;
           payment_status: PaymentStatus;
+          refunded_amount?: number;
+          refund_reason?: string | null;
           split_details: Json | null;
           customer_phone: string | null;
           notes: string | null;
@@ -235,6 +237,10 @@ export interface Database {
       next_daily_token: {
         Args: { p_tenant_id: string };
         Returns: number;
+      };
+      verify_staff_pin: {
+        Args: { p_staff_id: string; p_pin: string };
+        Returns: boolean;
       };
     };
     Enums: {

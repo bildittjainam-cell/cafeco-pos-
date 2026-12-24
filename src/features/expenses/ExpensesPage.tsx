@@ -64,7 +64,7 @@ export function ExpensesPage() {
             <h2 className="text-base font-bold text-ink">Petty Cash &amp; Truck Expenses</h2>
             <p className="text-xs text-ink-muted">
               Total Today: <strong className="text-ink">{tenant.currency_symbol}{totalExpenses.toFixed(0)}</strong> •{' '}
-              Drawer Cash-Out: <strong className="text-amber-400">{tenant.currency_symbol}{cashOutTotal.toFixed(0)}</strong>
+              Drawer Cash-Out: <strong className="text-accent">{tenant.currency_symbol}{cashOutTotal.toFixed(0)}</strong>
             </p>
           </div>
         </div>
@@ -72,7 +72,7 @@ export function ExpensesPage() {
         <select
           value={catFilter}
           onChange={(e) => setCatFilter(e.target.value)}
-          className="touch-target rounded-xl border border-white/10 bg-elevated px-3.5 text-xs font-semibold text-ink focus:border-accent focus:outline-none"
+          className="touch-target rounded-xl border border-border bg-elevated px-3.5 text-xs font-semibold text-ink focus:border-accent focus:outline-none"
         >
           <option value="all">All Categories</option>
           {CATEGORIES.map((c) => (
@@ -107,7 +107,7 @@ export function ExpensesPage() {
               </div>
 
               <div className="text-right shrink-0">
-                <div className="text-base font-black text-rose-400">
+                <div className="text-base font-black text-danger">
                   -{tenant.currency_symbol}
                   {exp.amount.toFixed(0)}
                 </div>
@@ -127,7 +127,7 @@ export function ExpensesPage() {
             <select
               value={category}
               onChange={(e) => setCategory(e.target.value as ExpenseCategory)}
-              className="w-full rounded-xl border border-white/10 bg-elevated px-3 py-2.5 text-sm text-ink focus:border-accent focus:outline-none"
+              className="w-full rounded-xl border border-border bg-elevated px-3 py-2.5 text-sm text-ink focus:border-accent focus:outline-none"
             >
               {CATEGORIES.map((c) => (
                 <option key={c} value={c}>
@@ -145,7 +145,7 @@ export function ExpensesPage() {
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="e.g., 2x Ice bags, 5L milk..."
-              className="w-full rounded-xl border border-white/10 bg-elevated px-3.5 py-2.5 text-sm text-ink focus:border-accent focus:outline-none"
+              className="w-full rounded-xl border border-border bg-elevated px-3.5 py-2.5 text-sm text-ink focus:border-accent focus:outline-none"
             />
           </div>
 
@@ -161,7 +161,7 @@ export function ExpensesPage() {
                 value={amount}
                 onChange={(e) => setAmount(e.target.value)}
                 placeholder="250"
-                className="w-full rounded-xl border border-white/10 bg-elevated px-3.5 py-2.5 text-sm font-bold text-ink focus:border-accent focus:outline-none"
+                className="w-full rounded-xl border border-border bg-elevated px-3.5 py-2.5 text-sm font-bold text-ink focus:border-accent focus:outline-none"
               />
             </div>
             <div>
@@ -171,7 +171,7 @@ export function ExpensesPage() {
                 onChange={(e) =>
                   setPaidFrom(e.target.value as 'cash_drawer' | 'upi' | 'bank')
                 }
-                className="w-full rounded-xl border border-white/10 bg-elevated px-3 py-2.5 text-sm text-ink focus:border-accent focus:outline-none"
+                className="w-full rounded-xl border border-border bg-elevated px-3 py-2.5 text-sm text-ink focus:border-accent focus:outline-none"
               >
                 <option value="cash_drawer">Cash Drawer</option>
                 <option value="upi">Business UPI</option>

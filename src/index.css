@@ -3,31 +3,42 @@
 @tailwind utilities;
 
 :root {
-  --bg-canvas: 220 20% 6%;
-  --bg-surface: 220 18% 10%;
-  --bg-elevated: 220 16% 14%;
-  --text-primary: 210 40% 98%;
-  --text-muted: 215 16% 62%;
-  --border-subtle: 220 15% 20%;
-  --accent-primary: 21 82% 54%;
-  --accent-hover: 21 82% 48%;
-  --accent-foreground: 0 0% 100%;
-  --status-danger: 0 78% 58%;
-  --radius-figma: 0.875rem;
+  --bg-canvas: #FAF9F6;
+  --bg-surface: #FFFFFF;
+  --bg-elevated: #F3F0F4;
+  --border-hairline: #E4E1E6;
+  --accent-primary: #D96B27;
+  --accent-soft: #FFEDE6;
+  --text-primary: #1C1B1E;
+  --text-muted: #5F5E61;
+  --status-success: #2E7D32;
+  --status-danger: #C62828;
+  --radius-figma: 0.75rem;
 }
 
 @layer base {
 
   html,
   body {
-    @apply bg-canvas text-ink antialiased selection:bg-accent/30 selection:text-ink;
+    background-color: #FAF9F6;
+    color: #1C1B1E;
+    @apply font-sans antialiased selection:bg-[#FFEDE6] selection:text-[#D96B27];
     -webkit-tap-highlight-color: transparent;
   }
 }
 
 @layer utilities {
+
+  /* Light Editorial Panel (replaces dark glassmorphism) */
   .glass-panel {
-    @apply bg-surface/85 backdrop-blur-xl border border-white/10 shadow-2xl;
+    background-color: #FFFFFF;
+    border: 1px solid #E4E1E6;
+    box-shadow: 0 1px 2px rgba(28, 27, 30, 0.04);
+  }
+
+  .editorial-card {
+    background-color: #FFFFFF;
+    border: 1px solid #E4E1E6;
   }
 
   .touch-target {
@@ -41,6 +52,28 @@
   .no-scrollbar {
     -ms-overflow-style: none;
     scrollbar-width: none;
+  }
+
+  .nav-scrollbar {
+    scrollbar-width: thin;
+    scrollbar-color: #E4E1E6 transparent;
+  }
+
+  .nav-scrollbar::-webkit-scrollbar {
+    height: 4px;
+  }
+
+  .nav-scrollbar::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  .nav-scrollbar::-webkit-scrollbar-thumb {
+    background-color: #E4E1E6;
+    border-radius: 9999px;
+  }
+
+  .nav-scrollbar::-webkit-scrollbar-thumb:hover {
+    background-color: #D96B27;
   }
 }
 
@@ -68,57 +101,7 @@
     top: 0;
     width: 76mm;
     padding: 4mm;
-    font-family: 'Courier New', monospace;
-    font-size: 11px;
-    line-height: 1.35;
-  }
-}
-
-
-@layer utilities {
-  .glass-panel {
-    @apply bg-surface/85 backdrop-blur-xl border border-white/10 shadow-2xl;
-  }
-
-  .touch-target {
-    @apply min-h-[48px] min-w-[48px];
-  }
-
-  .no-scrollbar::-webkit-scrollbar {
-    display: none;
-  }
-
-  .no-scrollbar {
-    -ms-overflow-style: none;
-    scrollbar-width: none;
-  }
-}
-
-/* 80mm / 58mm Thermal Receipt Print Styles */
-@media print {
-  @page {
-    size: 80mm auto;
-    margin: 2mm;
-  }
-
-  body * {
-    visibility: hidden !important;
-  }
-
-  #thermal-receipt-root,
-  #thermal-receipt-root * {
-    visibility: visible !important;
-    color: #000000 !important;
-    background: #ffffff !important;
-  }
-
-  #thermal-receipt-root {
-    position: absolute;
-    left: 0;
-    top: 0;
-    width: 76mm;
-    padding: 4mm;
-    font-family: 'Courier New', monospace;
+    font-family: 'JetBrains Mono', 'Courier New', monospace;
     font-size: 11px;
     line-height: 1.35;
   }
